@@ -3,7 +3,8 @@ import { randomBytes } from 'node:crypto'
 import { NextResponse, type NextRequest } from 'next/server'
 import { checkDatabase, hash } from './db'
 import { Mismatch } from './payment'
-import { settings, StoreError } from './settings'
+import { siteUrl } from '@/config/store'
+import { accessToken, settings, StoreError, usesDatabase } from './settings'
 
 const cookie = 'mx_customer'
 const noStore = { 'Cache-Control': 'private, no-store, max-age=0', 'X-Robots-Tag': 'noindex, nofollow' }
@@ -33,18 +34,31 @@ function session(req: NextRequest) {
   const key = req.cookies.get(cookie)?.value
   return key && /^[a-f0-9]{64}$/.test(key) ? key : null
 }
+export function checkoutOrigin(req: NextRequest) {
+  if (usesDatabase()) return settings().url
+  accessToken()
+  const custom = siteUrl()
+  if (custom && (custom.startsWith('https:') || process.env.VERCEL_ENV !== 'production')) return custom
+  if (process.env.NEXT_PUBLIC_SITE_URL?.trim())
+    throw new StoreError(503, 'Confira o endereço de pagamento da loja.')
+  const host = req.headers.get('host')?.toLowerCase()
+  if (!host || !/^[a-z0-9.-]+(?::\d{1,5})?$/.test(host))
+    throw new StoreError(400, 'Endereço da loja inválido.')
+  // O endereço da requisição serve só para comparar a origem. O destino da API é fixo.
+  const local = /^(localhost|127\.0\.0\.1)(:\d+)?$/.test(host) && !process.env.VERCEL
+  return (local && req.nextUrl.protocol === 'http:' ? 'http://' : 'https://') + host
+}
 export async function startSession(req: NextRequest) {
-  const { url } = settings()
-  await checkDatabase()
+  const url = checkoutOrigin(req)
+  if (usesDatabase()) await checkDatabase()
   const response = json({ enabled: true, site: url })
-  if (!session(req))
-    response.cookies.set(cookie, randomBytes(32).toString('hex'), {
-      path: '/api/pedidos',
-      httpOnly: true,
-      sameSite: 'lax',
-      secure: url.startsWith('https:'),
-      maxAge: 60 * 60 * 24 * 60,
-    })
+  response.cookies.set(cookie, session(req) ?? randomBytes(32).toString('hex'), {
+    path: '/api/pedidos',
+    httpOnly: true,
+    sameSite: 'lax',
+    secure: url.startsWith('https:'),
+    maxAge: 60 * 60 * 24 * 60,
+  })
   return response
 }
 export function ownerHash(req: NextRequest) {

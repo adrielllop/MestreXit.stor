@@ -1,12 +1,41 @@
 import 'server-only'
 import { store } from '@/config/store'
-import { StoreError, settings } from './settings'
+import type { OrderLine } from '@/lib/shop'
+import { StoreError, accessToken } from './settings'
 import { Mismatch, type MPResponse } from './payment'
 
-const api = 'https://api.mercadopago.com/v1/payments'
+const api = 'https://api.mercadopago.com'
+export async function merchantId() {
+  const configured = process.env.MERCADO_PAGO_COLLECTOR_ID?.trim()
+  if (configured) {
+    if (!/^[1-9]\d{0,19}$/.test(configured))
+      throw new StoreError(503, 'Confira a conta de recebimento da loja.')
+    return configured
+  }
+  const response = await fetch(api + '/users/me', {
+    headers: { Authorization: 'Bearer ' + accessToken(), Accept: 'application/json' },
+    cache: 'no-store',
+    redirect: 'error',
+    signal: AbortSignal.timeout(7500),
+  })
+  if (!response.ok) {
+    console.error(
+      '[Pix] Não foi possível identificar o recebedor. Confira a credencial ou informe MERCADO_PAGO_COLLECTOR_ID.',
+      response.status,
+    )
+    throw new StoreError(
+      503,
+      'Não foi possível confirmar a conta da loja com o Mercado Pago. Fale com o suporte.',
+    )
+  }
+  const { id } = await response.json()
+  if (!/^[1-9]\d{0,19}$/.test(String(id)) || (typeof id === 'number' && !Number.isSafeInteger(id)))
+    throw new Mismatch()
+  return String(id)
+}
 async function send(path: string, body?: object, idempotency?: string): Promise<MPResponse> {
-  const { token } = settings()
-  const response = await fetch(api + path, {
+  const token = accessToken()
+  const response = await fetch(api + '/v1/payments' + path, {
     method: body ? 'POST' : 'GET',
     redirect: 'error',
     cache: 'no-store',
@@ -47,13 +76,25 @@ export async function fetchPayment(id: string) {
   return payment
 }
 export function createPayment(
-  order: { id: string; reference: string; total_cents: number; buyer_email: string },
+  order: { id: string; reference: string; total_cents: number; buyer_email: string; lines?: OrderLine[] },
   cpf: string,
 ) {
   return send(
     '',
     {
       description: store.name + ' • Pedido ' + order.reference,
+      ...(order.lines
+        ? {
+            additional_info: {
+              items: order.lines.map((line) => ({
+                id: line.productId + '-' + line.planId,
+                title: line.name + ' • ' + line.duration,
+                quantity: line.quantity,
+                unit_price: line.cents / 100,
+              })),
+            },
+          }
+        : {}),
       payment_method_id: 'pix',
       external_reference: order.reference,
       transaction_amount: order.total_cents / 100,

@@ -1,7 +1,7 @@
 'use client'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import Image from 'next/image'
-import { BadgeCheck, Clock3, RefreshCw, AlertCircle } from 'lucide-react'
+import { BadgeCheck, Clock3, RefreshCw, AlertCircle, Download } from 'lucide-react'
 import { OrderSummary, BackToShop, Copy } from './OrderUI'
 import { Pix, Slashes, Support, WhatsApp } from './Elements'
 import { store } from '@/config/store'
@@ -73,19 +73,21 @@ export function Order({ reference }: { reference: string }) {
       if (!active) return
       const status = latest.current
       if (status && ['refunded', 'cancelled', 'rejected'].includes(status)) return
-      timeout = setTimeout(poll, status === 'pending' ? 12000 : 35000)
+      timeout = setTimeout(poll, !status || status === 'pending' ? 6000 : status === 'review' ? 12000 : 35000)
     }
     const resume = () => {
       if (document.visibilityState === 'visible') void verify()
     }
     document.addEventListener('visibilitychange', resume)
     window.addEventListener('pageshow', resume)
+    window.addEventListener('focus', resume)
     void poll()
     return () => {
       active = false
       clearTimeout(timeout)
       document.removeEventListener('visibilitychange', resume)
       window.removeEventListener('pageshow', resume)
+      window.removeEventListener('focus', resume)
     }
   }, [verify])
   if (!order && !issue)
@@ -178,6 +180,7 @@ export function Order({ reference }: { reference: string }) {
   )
 }
 function Pending({ order, verify }: { order: OrderView; verify: () => Promise<void> }) {
+  const image = order.qrImage ? 'data:image/png;base64,' + order.qrImage : null
   const [remaining, setRemaining] = useState<number | null>(null)
   useEffect(() => {
     if (!order.expiresAt) return
@@ -204,28 +207,44 @@ function Pending({ order, verify }: { order: OrderView; verify: () => Promise<vo
       </h1>
       {remaining === 0 ? (
         <p>O prazo deste código terminou. Verificando o pagamento…</p>
-      ) : order.pix && order.expiresAt ? (
+      ) : order.pix ? (
         <>
-          <p>Escaneie o QR Code ou copie o código para o aplicativo do banco.</p>
-          {order.qrImage && (
-            <Image
-              src={'data:image/png;base64,' + order.qrImage}
-              alt="QR Code do Pix deste pedido"
-              width={238}
-              height={238}
-              className="qr"
-              unoptimized
-            />
+          <span className="pix-follow">
+            <i aria-hidden />
+            Aguardando pagamento
+          </span>
+          <p>
+            {image
+              ? 'Escaneie o QR Code ou use o Pix Copia e Cola no app do banco.'
+              : 'Use o Pix Copia e Cola no app do banco.'}
+          </p>
+          {image && (
+            <div className="pix-qr">
+              <Image
+                src={image}
+                alt="QR Code do Pix deste pedido"
+                width={238}
+                height={238}
+                className="qr"
+                unoptimized
+              />
+              <a className="pix-download" href={image} download={'Pix-' + order.reference + '.png'}>
+                <Download size={16} aria-hidden />
+                Baixar QR Code
+              </a>
+            </div>
           )}
-          <div className="timer" role="timer" aria-live="off">
-            <Clock3 size={17} />
-            Expira em{' '}
-            {remaining === null
-              ? '…'
-              : [Math.floor(remaining / 3600), Math.floor(remaining / 60) % 60, remaining % 60]
-                  .map(two)
-                  .join(':')}
-          </div>
+          {order.expiresAt && (
+            <div className="timer" role="timer" aria-live="off">
+              <Clock3 size={17} />
+              Expira em{' '}
+              {remaining === null
+                ? '…'
+                : [Math.floor(remaining / 3600), Math.floor(remaining / 60) % 60, remaining % 60]
+                    .map(two)
+                    .join(':')}
+            </div>
+          )}
           <label className="pix-text">
             Pix Copia e Cola
             <textarea rows={2} readOnly value={order.pix} onFocus={(e) => e.target.select()} />
@@ -235,7 +254,10 @@ function Pending({ order, verify }: { order: OrderView; verify: () => Promise<vo
       ) : (
         <p>Estamos consultando o código e o prazo do Pix. Aguarde a atualização do pedido.</p>
       )}
-      <p className="muted">{store.notice}</p>
+      <p className="muted">
+        Após pagar, volte a esta tela. A confirmação aparece automaticamente e libera o botão para solicitar
+        sua key pelo WhatsApp.
+      </p>
     </>
   )
 }

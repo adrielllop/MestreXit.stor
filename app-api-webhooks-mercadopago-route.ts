@@ -1,12 +1,13 @@
 import type { NextRequest } from 'next/server'
 import { fail, json } from '@/server/http'
-import { settings } from '@/server/settings'
+import { settings, usesDatabase } from '@/server/settings'
 import { onPaymentEvent } from '@/server/orders'
 import { validSignature } from '@/server/payment'
 export const runtime = 'nodejs'
 
 export async function POST(req: NextRequest) {
   try {
+    if (!usesDatabase()) return json({ received: false }, 404)
     const { secret } = settings()
     const query = req.nextUrl.searchParams
     const ids = query.getAll('data.id')

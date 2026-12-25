@@ -1,7 +1,7 @@
 import 'server-only'
 import { createHash } from 'node:crypto'
 import { Pool } from 'pg'
-import { settings, StoreError } from './settings'
+import { settings, StoreError, usesDatabase } from './settings'
 
 const memory = globalThis as typeof globalThis & { mxPool?: Pool }
 export function db() {
@@ -35,7 +35,24 @@ export async function checkDatabase() {
     throw new StoreError(503, 'O Pix está indisponível no momento. Tente novamente em instantes.')
   }
 }
+const localWindows = new Map<string, { hits: number; end: number }>()
 export async function rateLimit(bucket: string, maximum: number) {
+  if (!usesDatabase()) {
+    // É apenas um limite por instância. A confirmação de pagamento nunca depende desta memória.
+    const key = hash(bucket)
+    const now = Date.now()
+    const current = localWindows.get(key)
+    if (!current || current.end <= now) {
+      if (localWindows.size >= 10000) {
+        for (const [id, value] of localWindows) if (value.end <= now) localWindows.delete(id)
+        if (localWindows.size >= 10000) throw new StoreError(429, 'Tente novamente em um minuto.')
+      }
+      localWindows.set(key, { hits: 1, end: now + 60000 })
+    } else if (++current.hits > maximum) {
+      throw new StoreError(429, 'Muitas solicitações. Aguarde um minuto e tente novamente.')
+    }
+    return
+  }
   const result = await db().query<{ hits: number }>(
     `
     INSERT INTO request_windows(bucket,hits,resets_at) VALUES ($1,1,now()+interval '1 minute')

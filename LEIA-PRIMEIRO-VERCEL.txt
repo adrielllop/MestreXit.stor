@@ -1,101 +1,58 @@
-MESTREXIT STOR  |  VERCEL E MERCADO PAGO
+MESTREXIT STOR  |  PIX COM O TOKEN QUE VOCÊ JÁ CADASTROU
 
-Nome da variável do token na Vercel
+1. Extraia o ZIP e atualize o mesmo projeto da Vercel com os 74 arquivos
+   da raiz, incluindo server-direct.ts, preparar.mjs e package-lock.json.
+   Use Next.js, Node.js 24 e o diretório que contém package.json.
+   O projeto cria as pastas internas sozinho durante a instalação.
 
-MERCADO_PAGO_ACCESS_TOKEN
-
-Em Name ou Key, cole apenas o nome acima.
-Em Value, cole o Access Token de produção da sua aplicação do Mercado Pago,
-sem aspas e sem o prefixo Bearer. A Public Key e o Client Secret são outros campos.
-Selecione Production. Guarde o valor somente nas variáveis privadas da Vercel.
-Nunca envie seu token no HTML, no ZIP, no repositório ou em mensagens.
-
-SE VOCÊ JÁ CADASTROU O TOKEN
-
-Atualize os arquivos do projeto existente com o conteúdo deste ZIP e faça
-um novo deploy em Production. Mantenha os valores privados na Vercel.
-Se o banco da loja já foi inicializado, preserve as tabelas e os pedidos.
-Não é preciso criar outra aplicação no Mercado Pago.
-
-O e-mail e o CPF podem ser digitados antes de o Pix ficar disponível.
-Se aparecer um aviso, toque em “Tentar novamente”. A verificação mantém
-os dados na página e não gera nenhuma cobrança. Para gerar o Pix, confira
-os dados e marque o aceite dos termos.
-
-Se o botão continuar indisponível, abra o checkout pelo domínio de produção.
-Na Vercel, abra Logs no projeto e procure por [Pix] na rota /api/pedidos.
-As mensagens indicam possíveis variáveis ausentes, falhas de conexão ou
-tabelas em falta, sem mostrar os segredos. Compare os nomes com o passo 4.
-Confira se a loja usa o mesmo domínio de NEXT_PUBLIC_SITE_URL.
-Depois de mudar uma variável, publique novamente. Enviar somente index.html
-não instala o servidor de pagamentos.
-
-1. IMPORTE A LOJA
-
-Extraia o ZIP. Envie todos os arquivos da raiz para um repositório privado
-e importe o repositório na Vercel. Selecione Next.js e Node.js 24. Mantenha
-a raiz do projeto em ./ e o diretório de saída padrão. O vercel.json já
-define os comandos. As pastas que o Next.js usa são criadas automaticamente.
-
-Se ainda não tiver um domínio, você pode fazer a primeira publicação sem
-credenciais para obter o endereço de produção. O catálogo fica disponível
-e o Pix permanece bloqueado até a configuração.
-
-2. PREPARE O BANCO
-
-Crie um banco PostgreSQL exclusivo para a loja. No editor SQL do provedor,
-execute todo o conteúdo de INICIAR-BANCO.sql. Se preferir usar o terminal,
-siga a seção 2 do README.md. Basta um desses dois métodos.
-
-3. CONFIGURE O MERCADO PAGO
-
-No painel da aplicação, escolha Webhooks de produção. Selecione o evento
-Pagamentos (payment) e cadastre o endereço abaixo, substituindo SEU-DOMINIO
-pelo domínio público definitivo da loja.
-
-https://SEU-DOMINIO/api/webhooks/mercadopago
-
-Salve e copie a chave secreta de assinatura do webhook.
-
-4. CADASTRE OS CINCO CAMPOS NA VERCEL
-
-Abra o projeto e acesse Environment Variables. Adicione cada nome e valor
-separadamente em Production. Os nomes também estão no arquivo .env.example.
+2. Em Settings > Environment Variables, confira o nome em Production.
 
 MERCADO_PAGO_ACCESS_TOKEN
-    Access Token privado de produção da aplicação de pagamentos.
 
-MERCADO_PAGO_WEBHOOK_SECRET
-    Chave secreta de assinatura do webhook configurado no passo 3.
+   Se o token de produção da conta vendedora já estiver lá, mantenha-o.
+   O valor é o Access Token privado, sem aspas e sem o prefixo Bearer.
+   Nunca cole esse valor no HTML, no repositório ou em mensagens.
+   A conta precisa aceitar Pix pela API Payments e ter chave Pix ativa.
 
-MERCADO_PAGO_COLLECTOR_ID
-    ID numérico do usuário da conta que recebe os pagamentos no Mercado Pago.
-    Esse número é diferente do ID da aplicação.
+3. Publique a versão atualizada em Production e abra o domínio da loja.
+   O modo direto funciona com o token e sem DATABASE_URL. Não exige banco,
+   migração, webhook, configuração de Gmail ou outra variável obrigatória.
+   Abrir o index.html baixado serve para ver a loja e testar o carrinho.
+   Os pagamentos usam o projeto completo publicado na Vercel.
 
-DATABASE_URL
-    URL de conexão PostgreSQL fornecida pelo banco preparado no passo 2.
+COMO O CLIENTE PAGA
 
-NEXT_PUBLIC_SITE_URL
-    Endereço HTTPS que os compradores vão usar, sem caminho ou parâmetros.
-    Exemplo de formato — https://sua-loja.vercel.app
+• Escolha o plano. Informe o e-mail e o CPF do pagador, leia e aceite
+  os termos e toque em “Gerar pagamento”.
+• Toque em “Baixar QR Code” para salvar o PNG ou em “Copiar código Pix”
+  para colar o código no app do banco. Confira o valor e o recebedor.
+• Autorize o pagamento no banco e volte à tela do pedido. A loja consulta
+  o Mercado Pago automaticamente. Copiar o código ou baixar o QR não paga.
+• Após a aprovação, toque em “Solicitar minha key pelo WhatsApp” e envie
+  o número do pedido. A entrega é manual. A loja ainda não envia e-mails.
 
-Salve e faça um novo deploy em Production. Use o mesmo domínio na loja e
-no webhook. Só a variável NEXT_PUBLIC_SITE_URL é pública.
+ATENDIMENTO E CONFERÊNCIA
 
-5. CONFIRA ANTES DE VENDER
+No modo direto, a consulta acontece com a página visível e ao voltar a ela.
+Use o mesmo navegador e domínio e preserve os cookies. Guarde o número do
+pedido. Limpar os cookies ou trocar o token pode impedir nova consulta.
+Se o pagamento já foi feito e houver dúvida, fale com o suporte antes de
+pagar outra vez.
 
-Abrir index.html diretamente no celular permite testar o catálogo, o carrinho
-e o formulário com dados fictícios. A cópia local não gera cobrança.
-Para processar o Pix, acesse o endereço da aplicação completa na Vercel.
-Siga os testes do README.md antes de divulgar a loja. Confira também a
-central de downloads, a capa iOS Externo, os termos e os dados de atendimento.
-A confirmação do pagamento é automática. A entrega da key é manual pelo
-WhatsApp (64) 99916-0771. O projeto foi testado localmente com Pix simulado.
-Nenhuma cobrança real foi feita.
+A loja não mantém um banco próprio de pedidos ou de entregas nesse modo.
+Antes de entregar, confira na conta do Mercado Pago a referência MX-,
+o valor, os itens e a aprovação. Registre as entregas para evitar duplicidade.
+Uma captura de tela ou mensagem de WhatsApp sozinha não comprova o pagamento.
 
-Documentação
-https://vercel.com/docs/logs/runtime
-https://vercel.com/docs/environment-variables/managing-environment-variables
-https://vercel.com/docs/project-configuration/vercel-json
-https://www.mercadopago.com.br/developers/pt/docs/checkout-api-payments/additional-content/your-integrations/credentials
-https://www.mercadopago.com.br/developers/pt/docs/checkout-api-payments/additional-content/your-integrations/notifications/webhooks
+SE O PIX NÃO APARECER
+
+• Confira se o deploy de Production inclui os arquivos atualizados e o token.
+  Se mudar uma variável, publique novamente. Veja os registros com [Pix]
+  nos Logs da Vercel. Nunca compartilhe credenciais ou dados dos clientes.
+• Se o log indicar que a conta não foi identificada, confira o token e as
+  permissões. Como alternativa, cadastre MERCADO_PAGO_COLLECTOR_ID com o
+  ID numérico do usuário vendedor do Mercado Pago e publique novamente.
+• Se a loja já usa DATABASE_URL, preserve os dados e siga a seção 2 do
+  README.md. Essa variável ativa o modo com PostgreSQL e webhook, que
+  exige as cinco variáveis e mantém o histórico no banco.
+• Confira também as orientações de teste e atendimento do README.md.

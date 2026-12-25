@@ -1,4 +1,6 @@
 import { test, expect, type Page } from '@playwright/test'
+import { readFile } from 'node:fs/promises'
+import QRCode from 'qrcode'
 import { products } from '../src/config/products'
 import { store } from '../src/config/store'
 import { quote, requestMessage, type OrderView } from '../src/lib/shop'
@@ -44,7 +46,7 @@ for (const width of [360, 390, 412, 768, 1024, 1440]) {
     await page.getByLabel('CPF do pagador').fill('00000000000')
     await expect(page.getByLabel('CPF do pagador')).toHaveValue('000.000.000-00')
     await page.getByRole('checkbox').check()
-    await expect(page.getByRole('button', { name: 'Gerar Pix' })).toBeDisabled()
+    await expect(page.getByRole('button', { name: 'Gerar pagamento' })).toBeDisabled()
     await expect(page.locator('.summary-box')).toContainText('30 dias')
     await noOverflow(page)
     await page.goto('/produto/proxy-remote-android')
@@ -228,6 +230,40 @@ test('páginas públicas e proteção das privadas', async ({ request }) => {
   expect((await request.get('/api/pedidos/MX-000000000001')).status()).toBe(403)
   expect((await request.get('/nao-existe')).status()).toBe(404)
   expect((await request.get('/pedido/MX-000000000001')).headers()['x-robots-tag']).toContain('noindex')
+})
+test('download do QR e confirmação automática sem atualizar a página', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 })
+  const ref = 'MX-000000000002'
+  const pix = 'EXEMPLO DE TESTE SEM VALOR'
+  const png = await QRCode.toBuffer(pix)
+  const order: OrderView = {
+    reference: ref,
+    payment: 'pending',
+    delivery: 'blocked',
+    test: false,
+    expiresAt: new Date(Date.now() + 600000).toISOString(),
+    pix,
+    qrImage: png.toString('base64'),
+    serverTime: Date.now(),
+    ...quote([{ productId: products[0].id, planId: '1h', quantity: 1 }]),
+  }
+  await page.route('**/api/pedidos/' + ref, (route) => route.fulfill({ json: order }))
+  await page.goto('/pedido/' + ref)
+  await expect(page.getByText('Aguardando pagamento')).toBeVisible()
+  const download = page.waitForEvent('download')
+  await page.getByRole('link', { name: 'Baixar QR Code' }).click()
+  const file = await download
+  expect(file.suggestedFilename()).toBe('Pix-' + ref + '.png')
+  expect(await readFile(await file.path())).toEqual(png)
+  await expect(page.locator('.claim')).toHaveCount(0)
+  await noOverflow(page)
+  order.payment = 'approved'
+  order.delivery = 'waiting'
+  order.pix = null
+  order.qrImage = null
+  await expect(page.locator('.claim')).toBeVisible({ timeout: 10000 })
+  await expect(page.locator('.qr')).toHaveCount(0)
+  await expect(page.locator('.pix-download')).toHaveCount(0)
 })
 test('estados de retirada e retorno do banco, sem abrir conversa', async ({ page, context }) => {
   await page.setViewportSize({ width: 360, height: 840 })

@@ -262,7 +262,7 @@ export function Checkout({ productId, planId }: { productId?: string; planId?: s
               {working ? (
                 <>
                   <LoaderCircle size={19} className="animate-spin" />
-                  Gerando Pix...
+                  Gerando pagamento...
                 </>
               ) : availability === 'checking' ? (
                 <>
@@ -272,7 +272,7 @@ export function Checkout({ productId, planId }: { productId?: string; planId?: s
               ) : (
                 <>
                   <Pix size={20} />
-                  Gerar Pix
+                  Gerar pagamento
                 </>
               )}
             </button>

@@ -21,15 +21,15 @@ const text = {
   privacidade: [
     [
       'E-mail e CPF do pagador',
-      'Ao tocar em “Gerar Pix”, você envia os dados do pagador à MestreXit Stor. Encaminhamos o e-mail e o CPF ao Mercado Pago para processar a cobrança. O e-mail fica associado à compra. Não gravamos o CPF no banco de pedidos.',
+      'Ao tocar em “Gerar pagamento”, você envia os dados do pagador à MestreXit Stor. Encaminhamos o e-mail e o CPF ao Mercado Pago para processar a cobrança. O Mercado Pago recebe o e-mail associado à compra. Não gravamos o CPF no banco de pedidos.',
     ],
     [
       'Registro da compra',
-      'Guardamos os itens, valores, datas, aceite dos termos, referências do pedido e do Pix e registros de pagamento e entrega. Usamos esses dados para entregar a licença, atender solicitações, conferir reembolsos e cumprir obrigações legais.',
+      'O Mercado Pago registra a transação. Na loja, os itens, os valores e a referência do pagamento permitem consultar o pedido e atender solicitações. Quando usamos banco de pedidos, também registramos e-mail, datas, aceite dos termos e situação da entrega.',
     ],
     [
       'Neste navegador',
-      'O navegador guarda o carrinho e o número do último pedido. Um cookie de acesso com validade de 60 dias permite acompanhar a compra no mesmo navegador. A aba também guarda um identificador temporário para evitar cobranças repetidas. Esses registros não incluem seu e-mail nem seu CPF.',
+      'O navegador guarda o carrinho e o número do último pedido. Cookies de acesso com validade de até 60 dias permitem acompanhar a compra no mesmo navegador. Na compra direta, guardam os itens, preços e a referência do Pix para consultar o Mercado Pago. A aba também guarda um identificador temporário para evitar cobranças repetidas. Esses registros não incluem seu e-mail nem seu CPF.',
     ],
     [
       'WhatsApp e seus dados',

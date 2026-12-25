@@ -10,16 +10,24 @@ export class StoreError extends Error {
     super(message)
   }
 }
-export function settings() {
+// Sem banco, a consulta do pedido vai diretamente à conta do Mercado Pago.
+export const usesDatabase = () => Boolean(process.env.DATABASE_URL?.trim())
+export function accessToken() {
   const token = process.env.MERCADO_PAGO_ACCESS_TOKEN?.trim() ?? ''
+  if (!token || /\s/.test(token) || (process.env.VERCEL_ENV === 'production' && token.startsWith('TEST-'))) {
+    console.error('[Pix] Confira MERCADO_PAGO_ACCESS_TOKEN no ambiente publicado.')
+    throw new StoreError(503, unavailable)
+  }
+  return token
+}
+export function settings() {
+  const token = accessToken()
   const secret = process.env.MERCADO_PAGO_WEBHOOK_SECRET?.trim() ?? ''
   const collector = process.env.MERCADO_PAGO_COLLECTOR_ID?.trim() ?? ''
   const connection = process.env.DATABASE_URL?.trim() ?? ''
   const url = siteUrl()
   const production = process.env.VERCEL_ENV === 'production'
   const issues: string[] = []
-  if (!token || /\s/.test(token) || (production && token.startsWith('TEST-')))
-    issues.push('MERCADO_PAGO_ACCESS_TOKEN')
   if (!secret) issues.push('MERCADO_PAGO_WEBHOOK_SECRET')
   if (!/^[1-9]\d{0,19}$/.test(collector)) issues.push('MERCADO_PAGO_COLLECTOR_ID')
   if (!/^postgres(ql)?:\/\//.test(connection)) issues.push('DATABASE_URL')

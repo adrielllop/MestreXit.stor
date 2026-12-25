@@ -1,7 +1,8 @@
 import type { NextRequest } from 'next/server'
-import { fail, json, ownerHash, readBody, startSession } from '@/server/http'
+import { checkoutOrigin, fail, json, ownerHash, readBody, startSession } from '@/server/http'
 import { rateLimit } from '@/server/db'
-import { settings, StoreError } from '@/server/settings'
+import { usesDatabase, StoreError } from '@/server/settings'
+import { createDirect } from '@/server/direct'
 import { checkout } from '@/server/orders'
 export const runtime = 'nodejs'
 export async function GET(req: NextRequest) {
@@ -13,7 +14,8 @@ export async function GET(req: NextRequest) {
 }
 export async function POST(req: NextRequest) {
   try {
-    if (req.headers.get('origin') !== settings().url) {
+    const origin = checkoutOrigin(req)
+    if (req.headers.get('origin') !== origin) {
       console.error('[Pix] O domínio da compra não coincide com NEXT_PUBLIC_SITE_URL.')
       throw new StoreError(403, 'Abra a loja pelo endereço oficial para concluir o pagamento.')
     }
@@ -21,7 +23,9 @@ export async function POST(req: NextRequest) {
     await rateLimit('checkout:' + owner, 8)
     const ip = req.headers.get('x-real-ip')
     if (process.env.VERCEL && ip) await rateLimit('checkout-ip:' + ip, 30)
-    const reference = await checkout(await readBody(req), owner)
+    const input = await readBody(req)
+    if (!usesDatabase()) return await createDirect(input, owner, origin)
+    const reference = await checkout(input, owner)
     return json({ reference }, 201)
   } catch (error) {
     return fail(error)

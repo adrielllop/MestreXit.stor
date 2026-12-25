@@ -45,6 +45,7 @@ const files = {
   "scripts-html.mjs": "scripts/html.mjs",
   "scripts-migrate.mjs": "scripts/migrate.mjs",
   "server-db.ts": "src/server/db.ts",
+  "server-direct.ts": "src/server/direct.ts",
   "server-http.ts": "src/server/http.ts",
   "server-mercadopago.ts": "src/server/mercadopago.ts",
   "server-orders.ts": "src/server/orders.ts",

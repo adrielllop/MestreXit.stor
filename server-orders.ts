@@ -32,9 +32,7 @@ interface Row extends Expected {
 }
 export const isReference = (s: string) => /^MX-[A-F0-9]{12}$/.test(s)
 
-// Persistir o retrato do pedido e reservar a cobrança antes de acessar o provedor.
-export async function checkout(input: Record<string, unknown>, owner: string) {
-  const { collector } = settings()
+export function validateCheckout(input: Record<string, unknown>) {
   const email = typeof input.email === 'string' ? input.email.trim().toLowerCase() : ''
   const cpf = typeof input.cpf === 'string' ? input.cpf : ''
   const attempt = input.checkoutId
@@ -54,6 +52,13 @@ export async function checkout(input: Record<string, unknown>, owner: string) {
   }
   if (input.total !== cart.total)
     throw new StoreError(409, 'Os preços mudaram. Atualize a página e confira o novo total.', true)
+  return { email, cpf, attempt, cart }
+}
+
+// Persistir o retrato do pedido e reservar a cobrança antes de acessar o provedor.
+export async function checkout(input: Record<string, unknown>, owner: string) {
+  const { collector } = settings()
+  const { email, cpf, attempt, cart } = validateCheckout(input)
   const reference = 'MX-' + randomBytes(6).toString('hex').toUpperCase()
   await db().query(
     `INSERT INTO orders (id, reference, checkout_id, owner_hash, buyer_email, items, total_cents, collector_id)
@@ -117,17 +122,13 @@ export async function applyPayment(
   const conn = await db().connect()
   try {
     await conn.query('BEGIN')
-    const row = (await conn.query<Row>('SELECT * FROM orders WHERE reference=$1 FOR UPDATE', [ref]))
-      .rows[0]
+    const row = (await conn.query<Row>('SELECT * FROM orders WHERE reference=$1 FOR UPDATE', [ref])).rows[0]
     if (!row) {
       await conn.query('ROLLBACK')
       return
     }
     const next = validatePayment(payment, row, settings().collector)
-    if (
-      (row.payment_id && row.is_test !== next.test) ||
-      (!next.test && settings().token.startsWith('TEST-'))
-    )
+    if ((row.payment_id && row.is_test !== next.test) || (!next.test && settings().token.startsWith('TEST-')))
       throw new Mismatch()
     if (!acceptTransition(row.payment_status, next.status, row.provider_updated_at, next.updated)) {
       await conn.query('ROLLBACK')
@@ -179,9 +180,7 @@ export async function applyPayment(
 export async function onPaymentEvent(paymentId: string) {
   const payment = await fetchPayment(paymentId)
   const current = (
-    await db().query<{ reference: string }>('SELECT reference FROM orders WHERE payment_id=$1', [
-      paymentId,
-    ])
+    await db().query<{ reference: string }>('SELECT reference FROM orders WHERE payment_id=$1', [paymentId])
   ).rows[0]
   if (current && current.reference !== payment.external_reference) {
     await db().query('UPDATE orders SET verification_hold=true WHERE payment_id=$1', [paymentId])
@@ -232,7 +231,7 @@ export async function getOrder(ref: string, owner: string): Promise<OrderView> {
       ? 'expired'
       : row.payment_status
   if (payment === 'creating') throw new StoreError(409, 'O Pix ainda está sendo gerado.')
-  const pending = payment === 'pending' && row.expires_at !== null
+  const pending = payment === 'pending'
   return {
     reference: row.reference,
     lines: row.items,

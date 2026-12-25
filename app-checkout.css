@@ -303,6 +303,42 @@
   width: min(100%, 238px);
   height: auto;
 }
+.pix-qr {
+  display: grid;
+  justify-items: center;
+  gap: 5px;
+}
+.pix-download,
+.pix-follow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #ffac5b;
+}
+.pix-download {
+  min-height: 42px;
+  padding-inline: 14px;
+  border-radius: 8px;
+}
+.pix-download:hover {
+  background: #2a1a10;
+  color: #fff;
+}
+.pix-follow {
+  border-radius: 40px;
+  background: #2a1a10;
+  padding: 7px 14px;
+}
+.pix-follow i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--neon);
+  box-shadow: 0 0 10px #ff850099;
+}
 .status-icon {
   margin-top: 5px;
 }
