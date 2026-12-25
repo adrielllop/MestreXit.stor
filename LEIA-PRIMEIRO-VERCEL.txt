@@ -1,0 +1,79 @@
+MESTREXIT STOR  |  VERCEL E MERCADO PAGO
+
+Nome da variável do token na Vercel
+
+MERCADO_PAGO_ACCESS_TOKEN
+
+Em Name ou Key, cole apenas o nome acima.
+Em Value, cole o Access Token de produção da sua aplicação do Mercado Pago,
+sem aspas e sem o prefixo Bearer. A Public Key e o Client Secret são outros campos.
+Selecione Production. Guarde o valor somente nas variáveis privadas da Vercel.
+Nunca envie seu token no HTML, no ZIP, no repositório ou em mensagens.
+
+1. IMPORTE A LOJA
+
+Extraia o ZIP. Envie todos os arquivos da raiz para um repositório privado
+e importe o repositório na Vercel. Selecione Next.js e Node.js 24. Mantenha
+a raiz do projeto em ./ e o diretório de saída padrão. O vercel.json já
+define os comandos. As pastas que o Next.js usa são criadas automaticamente.
+
+Se ainda não tiver um domínio, você pode fazer a primeira publicação sem
+credenciais para obter o endereço de produção. O catálogo fica disponível
+e o Pix permanece bloqueado até a configuração.
+
+2. PREPARE O BANCO
+
+Crie um banco PostgreSQL exclusivo para a loja. No editor SQL do provedor,
+execute todo o conteúdo de INICIAR-BANCO.sql. Se preferir usar o terminal,
+siga a seção 2 do README.md. Basta um desses dois métodos.
+
+3. CONFIGURE O MERCADO PAGO
+
+No painel da aplicação, escolha Webhooks de produção. Selecione o evento
+Pagamentos (payment) e cadastre o endereço abaixo, substituindo SEU-DOMINIO
+pelo domínio público definitivo da loja.
+
+https://SEU-DOMINIO/api/webhooks/mercadopago
+
+Salve e copie a chave secreta de assinatura do webhook.
+
+4. CADASTRE OS CINCO CAMPOS NA VERCEL
+
+Abra o projeto e acesse Environment Variables. Adicione cada nome e valor
+separadamente em Production. Os nomes também estão no arquivo .env.example.
+
+MERCADO_PAGO_ACCESS_TOKEN
+    Access Token privado de produção da aplicação de pagamentos.
+
+MERCADO_PAGO_WEBHOOK_SECRET
+    Chave secreta de assinatura do webhook configurado no passo 3.
+
+MERCADO_PAGO_COLLECTOR_ID
+    ID numérico do usuário da conta que recebe os pagamentos no Mercado Pago.
+    Esse número é diferente do ID da aplicação.
+
+DATABASE_URL
+    URL de conexão PostgreSQL fornecida pelo banco preparado no passo 2.
+
+NEXT_PUBLIC_SITE_URL
+    Endereço HTTPS que os compradores vão usar, sem caminho ou parâmetros.
+    Exemplo de formato — https://sua-loja.vercel.app
+
+Salve e faça um novo deploy em Production. Use o mesmo domínio na loja e
+no webhook. Só a variável NEXT_PUBLIC_SITE_URL é pública.
+
+5. CONFIRA ANTES DE VENDER
+
+Abrir index.html diretamente no celular permite testar o catálogo e o carrinho.
+Para processar o Pix, acesse o endereço da aplicação completa na Vercel.
+Siga os testes do README.md antes de divulgar a loja. Confira também a
+central de downloads, a capa iOS Externo, os termos e os dados de atendimento.
+A confirmação do pagamento é automática. A entrega da key é manual pelo
+WhatsApp (64) 99916-0771. O projeto foi testado localmente com Pix simulado.
+Nenhuma cobrança real foi feita.
+
+Documentação
+https://vercel.com/docs/environment-variables/managing-environment-variables
+https://vercel.com/docs/project-configuration/vercel-json
+https://www.mercadopago.com.br/developers/pt/docs/checkout-api-payments/additional-content/your-integrations/credentials
+https://www.mercadopago.com.br/developers/pt/docs/checkout-api-payments/additional-content/your-integrations/notifications/webhooks

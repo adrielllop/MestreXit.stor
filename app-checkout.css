@@ -1,0 +1,360 @@
+/* Checkout e consulta privada */
+.payment-page.wrap {
+  max-width: 1070px;
+}
+.payment-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.13fr) minmax(0, 1fr);
+  gap: 26px;
+  align-items: start;
+  margin-top: 30px;
+}
+.payment-grid.single {
+  display: block;
+  max-width: 570px;
+  margin-inline: auto;
+}
+.order-box {
+  border: 1px solid #303030;
+  border-radius: 17px;
+  background: linear-gradient(130deg, #171512 0%, #101010 40%);
+  padding: clamp(20px, 2.4vw, 32px);
+  min-width: 0;
+}
+.summary-title,
+.buyer h2,
+.order-line,
+.consent,
+.buyer small,
+.copy,
+.timer,
+.payment-status h1,
+.payment-status {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.order-box h2 {
+  font: 700 25px/1.2 var(--heading);
+}
+.summary-title svg,
+.buyer h2 svg,
+.copy svg,
+.timer svg,
+.payment-status > svg,
+.payment-status h1 em,
+.payment-status h1 svg {
+  color: var(--neon);
+  font-style: normal;
+}
+.summary-title button {
+  font-weight: 600;
+  font-size: 13px;
+  color: var(--neon);
+  margin-left: auto;
+}
+.order-lines {
+  margin: 17px 0 20px;
+}
+.order-line {
+  padding-block: 17px;
+  border-bottom: 1px solid #2c2c2c;
+  gap: 13px;
+}
+.order-line:first-child {
+  border-top: 1px solid #2c2c2c;
+}
+.order-line img {
+  border-radius: 9px;
+  flex: none;
+}
+.order-line h3 {
+  font: 700 19px/1.05 var(--heading);
+  margin: 0 0 6px;
+}
+.order-line > div {
+  min-width: 0;
+}
+.order-line strong {
+  margin-left: auto;
+  font-size: 15px;
+  white-space: nowrap;
+}
+.order-line p,
+.summary-box > p {
+  color: #aaa;
+  font-size: 13px;
+}
+.checkout-grid .summary-box {
+  grid-column: 2;
+  grid-row: 1;
+}
+.checkout-grid .buyer {
+  grid-column: 1;
+  grid-row: 1;
+}
+.buyer > p {
+  font-size: 14px;
+  color: #bfbfbf;
+  margin: 8px 0 20px;
+}
+.buyer fieldset {
+  min-width: 0;
+}
+.buyer label,
+.pix-text,
+.fallback {
+  color: #eee;
+  font-size: 14px;
+  font-weight: 500;
+}
+.buyer label:not(.consent),
+.pix-text,
+.fallback {
+  display: grid;
+  gap: 7px;
+}
+.buyer label + label {
+  margin-top: 16px;
+}
+.buyer input:not([type='checkbox']),
+.pix-text textarea,
+.fallback textarea {
+  display: block;
+  background: #080808;
+  font-size: 16px;
+  color: #fff;
+  border: 1px solid #3b3b3b;
+  border-radius: 9px;
+  padding: 10px 13px;
+  min-height: 47px;
+  width: 100%;
+  min-width: 0;
+}
+.buyer input:focus-visible,
+.pix-text textarea:focus-visible {
+  border-color: var(--neon);
+  outline: none;
+}
+.buyer input::placeholder {
+  color: #828282;
+}
+.consent {
+  align-items: flex-start;
+  line-height: 1.55;
+  margin-bottom: 21px;
+}
+.consent a {
+  color: #ff9935;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.consent input {
+  width: 19px;
+  height: 19px;
+  flex: none;
+  accent-color: var(--primary);
+  margin-top: 2px;
+}
+.buyer .consent {
+  font-size: 13px;
+  color: #ccc;
+  font-weight: 400;
+}
+.buyer small,
+.muted {
+  margin-top: 13px;
+  color: #aaa;
+  font-size: 12px;
+  justify-content: center;
+}
+.warning {
+  color: #ffcb94;
+  background: #2d1c0e;
+  border: 1px solid #64310b;
+  border-radius: 9px;
+  padding: 13px 15px;
+  font-size: 14px;
+  line-height: 1.55;
+  margin-block: 10px 20px;
+}
+.warning .support {
+  display: flex;
+  margin-top: 7px;
+  justify-content: flex-start;
+  color: var(--neon);
+}
+.copy {
+  min-height: 41px;
+  color: #eee;
+  font-size: 14px;
+  font-weight: 500;
+  justify-content: center;
+}
+.copy:hover {
+  color: var(--neon);
+}
+.summary-box .copy {
+  margin-top: 15px;
+}
+.payment-status {
+  gap: 16px;
+  flex-direction: column;
+  text-align: center;
+}
+.payment-status h1 {
+  justify-content: center;
+  flex-wrap: wrap;
+  font: 700 clamp(27px, 2.4vw, 36px)/1.1 var(--heading);
+  text-transform: uppercase;
+  letter-spacing: -0.025em;
+}
+.payment-status > p {
+  color: #ccc;
+  font-size: 14px;
+  line-height: 1.7;
+  text-wrap: pretty;
+}
+.payment-status .muted {
+  font-size: 13px;
+  line-height: 1.55;
+  color: #bcbcbc;
+  margin-top: 0;
+}
+.payment-status > .support {
+  border-top: 1px solid #2e2e2e;
+  width: 100%;
+  padding-top: 21px;
+  font-size: 14px;
+  color: #ccc;
+}
+.payment-status > .support:hover {
+  color: var(--neon);
+}
+.payment-status > div {
+  width: 100%;
+  min-width: 0;
+}
+.payment-status .copy {
+  margin: auto;
+}
+.timer {
+  color: #ffb166;
+  font-size: 14px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  justify-content: center;
+}
+.pix-text,
+.fallback {
+  text-align: left;
+  width: 100%;
+  min-width: 0;
+}
+.pix-text textarea,
+.fallback textarea {
+  resize: vertical;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.fallback textarea {
+  min-height: 125px;
+}
+.qr {
+  border-radius: 12px;
+  background: white;
+  padding: 10px;
+  width: min(100%, 238px);
+  height: auto;
+}
+.status-icon {
+  margin-top: 5px;
+}
+.waiting {
+  border-radius: 24px;
+  background: #2d1d10;
+  color: #ffaf65;
+  font-weight: 600;
+  font-size: 13px;
+  padding: 5px 15px;
+}
+.payment-status .claim {
+  min-height: 55px;
+  line-height: 1.15;
+  padding-inline: 14px;
+}
+.payment-skeleton {
+  margin-top: 66px;
+  min-height: 50vh;
+  border-radius: 16px;
+  background: linear-gradient(100deg, #0e0e0e, #191510, #0e0e0e);
+  background-size: 200%;
+  animation: loading 1.4s linear infinite;
+}
+@media (max-width: 930px) {
+  .payment-grid {
+    gap: 17px;
+  }
+  .order-line {
+    gap: 10px;
+  }
+  .order-line img {
+    width: 46px;
+  }
+  .order-line strong {
+    font-size: 14px;
+  }
+  .order-line h3 {
+    font-size: 18px;
+  }
+}
+@media (max-width: 800px) {
+  .payment-page.wrap {
+    max-width: 590px;
+  }
+  .payment-grid {
+    grid-template-columns: 100%;
+    margin-top: 20px;
+  }
+  .checkout-grid .summary-box,
+  .checkout-grid .buyer {
+    grid-column: auto;
+    grid-row: auto;
+  }
+  .payment-page .order-box {
+    padding: 20px 18px;
+  }
+  .order-box h2 {
+    font-size: 22px;
+  }
+  .order-lines {
+    margin: 13px 0;
+  }
+  .order-line p {
+    font-size: 12px;
+  }
+  .order-line strong {
+    font-size: 14px;
+  }
+}
+@media (max-width: 379px) {
+  .payment-page .order-box {
+    padding: 17px 13px;
+  }
+  .order-box h2 {
+    font-size: 20px;
+  }
+  .order-line img {
+    width: 38px;
+  }
+  .order-line strong {
+    font-size: 13px;
+  }
+  .order-line h3 {
+    font-size: 17px;
+  }
+  .buyer label,
+  .payment-status > p {
+    font-size: 13px;
+  }
+}

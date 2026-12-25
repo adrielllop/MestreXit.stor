@@ -1,0 +1,20 @@
+node_modules/
+.next/
+.env*
+!.env.example
+*.tsbuildinfo
+next-env.d.ts
+.vercel/
+coverage/
+playwright-report/
+test-results/
+*.log
+.DS_Store
+
+# Cópias criadas por preparar.mjs. As fontes estão na raiz.
+/src/
+/public/
+/scripts/
+/tests/
+/migrations/
+/.arquivos-gerados.json
