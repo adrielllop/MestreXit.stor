@@ -25,6 +25,8 @@ export const store = {
   whatsapp: 'https://wa.me/' + phone,
   notice: 'Pix com confirmação automática. Solicite sua key pelo WhatsApp após o pagamento.',
   delivery: 'Entrega manual pelo WhatsApp após a confirmação do Pix',
+  refundRule:
+    'Além dos casos garantidos por lei, só fazemos reembolso quando o site da MestreXit Stor não funciona e a falha afeta sua compra.',
   checkoutNotice:
     'A confirmação do Pix é automática. A entrega da key é manual. Depois de pagar, volte a esta página e toque em ‘Solicitar minha key pelo WhatsApp’. Envie a mensagem com o número do pedido e aguarde o atendimento.',
   approved:

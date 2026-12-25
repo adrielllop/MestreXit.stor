@@ -10,6 +10,23 @@ Loja em português para licenças digitais de Android e iOS. O cliente escolhe o
 
 A loja usa Next.js com App Router, TypeScript, React, Tailwind CSS, Framer Motion, Lucide e PostgreSQL. As fontes, a logo e as cinco capas estão no projeto ou nas dependências locais. A loja publicada funciona sem computador ligado. O acesso da equipe à entrega é por comandos locais, sem painel administrativo.
 
+## Atualizar o checkout já publicado
+
+Substitua os arquivos da raiz no mesmo projeto e faça um novo deploy. Preserve as variáveis privadas na Vercel e o banco já usado pela loja. Esta revisão não acrescenta tabelas ou variáveis. Após a atualização, abra a loja pelo domínio de produção e atualize a página.
+
+O cliente pode digitar o e-mail e o CPF e marcar o aceite mesmo se a verificação inicial falhar. **Tentar novamente** consulta a disponibilidade sem apagar os campos e sem enviar os dados do pagador. O navegador só envia esses dados à aplicação quando o cliente confirma em **Gerar Pix**. Durante a criação da cobrança, o formulário é bloqueado para evitar envios duplicados.
+
+| O que aparece | Como conferir |
+| --- | --- |
+| Cópia local | Use dados fictícios para testar o preenchimento. Para cobrar, acesse o site publicado com o servidor Next.js. |
+| Endereço sem servidor de pagamentos | Confirme que o projeto completo foi publicado. Verifique se a rota GET `/api/pedidos` responde em JSON. |
+| Configuração de pagamento incompleta | Procure a marca `[Pix]` em [Logs da Vercel](https://vercel.com/docs/logs/runtime). Confira as variáveis do ambiente Production na seção 2. Depois de alterá-las, faça novo deploy. |
+| Domínio diferente | Abra a URL exata configurada em `NEXT_PUBLIC_SITE_URL`, inclusive quanto ao uso de www. |
+| Banco indisponível | Confira a conexão e os registros de tabelas ausentes ou de permissões no log. Prepare o esquema no banco da loja conforme a seção 2. |
+| Autorização recusada pelo Mercado Pago | Confirme a origem do token, a conta e a modalidade Pix. O valor da variável deve conter apenas o Access Token. |
+
+A verificação inicial confere a presença e o formato das configurações, o domínio e o acesso às tabelas, sem gerar cobrança. A autorização do token pelo Mercado Pago e o recebimento de notificações dependem da integração ativa. Nunca compartilhe valores de variáveis, comprovantes de clientes ou dados pessoais para obter suporte técnico.
+
 ## Produtos por plataforma
 
 A opção **Todos** exibe duas seções. Android reúne Proxy Remote Android, Proxy Menu Android e APK MOD RAGE Edição FFH4X. iOS reúne iOS Externo e Remote iOS. Use os filtros para ver uma plataforma por vez. A busca oculta seções sem resultados. A ordenação por preço vale dentro de cada plataforma.
@@ -18,12 +35,18 @@ Nas páginas de detalhes, as recomendações e o link de retorno seguem a plataf
 
 ## Antes de vender
 
-- **A loja ainda não foi publicada.** Configure o banco, o domínio e o Mercado Pago. A vitrine e o carrinho funcionam sem credenciais. O botão de gerar Pix permanece desabilitado quando faltam variáveis.
+- **Esta atualização precisa ser publicada.** Confira o banco, o domínio e o Mercado Pago. A vitrine e o carrinho funcionam sem credenciais. O botão de gerar Pix permanece desabilitado quando faltam variáveis.
 - **Confira a central externa.** O endereço [Downloads / Status](https://geradorproxy.online/downloads-produtos/) retornou HTTP 403 no ambiente de teste. O endereço fornecido foi preservado nos botões, que abrem uma nova aba. Confirme o acesso pelos aparelhos dos clientes antes de anunciar a loja.
 - **Revise a terceira capa.** A imagem fornecida para **iOS Externo** diz “HS iOS Injetor”. O produto e o preço são os do catálogo enviado. A arte não gerou outro produto.
 - Confirme os direitos de distribuição, o uso das imagens e a aceitação desses produtos pelo meio de pagamento, pela hospedagem e pelas plataformas envolvidas. A loja é independente e não possui vínculo oficial com a Garena. Alterações não autorizadas podem levar a penalidades ou suspensão da conta do jogo.
 - Revise os textos em `ui-PolicyScreen.tsx`. Complete a identificação do vendedor, contato, regras e prazos efetivos de atendimento e reembolso, início da validade das chaves, retenção de dados e os demais termos aplicáveis ao seu negócio. Os textos iniciais descrevem o fluxo implementado. Não há garantia de ausência de banimento ou de prazo de entrega.
 - Confira o atendimento pelo número **(64) 99916-0771** e a disponibilidade real das licenças. O sistema não mantém estoque de keys.
+
+## Termos, privacidade e reembolso
+
+A regra comercial está em `config-store.ts`, no campo `refundRule`. Ela aparece nas perguntas frequentes, nos termos e na política de reembolso. A loja oferece reembolso por falha do site que afete a compra, além das hipóteses legais. O checkout inclui links para os três textos de `ui-PolicyScreen.tsx`. Abrir o atendimento não executa um estorno. A equipe atende os pedidos e a página reflete o status confirmado pelo Mercado Pago.
+
+Antes de vender, confira os dados do fornecedor, os canais de atendimento e cancelamento e os prazos de guarda de dados da sua operação. A política comercial deve preservar os direitos legais do consumidor. Consulte o [Código de Defesa do Consumidor, arts. 20, 35, 49 e 51](https://www.planalto.gov.br/ccivil_03/leis/l8078compilado.htm), o [Decreto 7.962/2013, arts. 2º a 5º](https://www.planalto.gov.br/ccivil_03/_ato2011-2014/2013/decreto/d7962.htm) e a [LGPD, arts. 9º e 18](https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm).
 
 ## Abrir o site pelo arquivo index.html
 
@@ -143,8 +166,9 @@ O primeiro comando verifica TypeScript, lint, testes unitários e compilação d
 | --- | --- |
 | Instalação, TypeScript, lint e build sem credenciais | Concluídos |
 | 10 testes de lógica | Catálogo, preços, quantidades, custo proporcional, mensagens, assinatura e estados de pagamento aprovados |
-| 11 testes no Chromium | Aprovados nas larguras de 360, 390, 412, 768, 1024 e 1440 px, incluindo seções e recomendações por plataforma, filtros, pesquisa, ordenação, carrinho persistente, imagens, rotas e checkout desabilitado |
-| PostgreSQL local temporário | Migração aplicada duas vezes sem duplicar tabelas |
+| 13 testes no Chromium | Aprovados nas larguras de 360, 390, 412, 768, 1024 e 1440 px, incluindo seções e recomendações por plataforma, filtros, pesquisa, ordenação, carrinho persistente, imagens, rotas, políticas, formulário editável com Pix indisponível e nova verificação sem perda dos dados |
+| HTML local | Formulário, máscara de CPF, políticas e ausência de cobrança conferidos nas larguras de 320, 360, 412 e 1280 px |
+| PostgreSQL local temporário | Diagnóstico de tabelas ausentes e migração aplicada duas vezes sem duplicar tabelas |
 | Integração local com respostas simuladas do Mercado Pago | Emissão, tentativa repetida, pedido privado, QR, valor divergente, webhook inválido, três notificações simultâneas, aprovação, cópia, reembolso e controle de entrega conferidos |
 | Comunicação externa | Clique de retirada interceptado durante o teste. Nenhuma mensagem foi enviada. A central externa respondeu HTTP 403 no ambiente usado |
 

@@ -10,6 +10,26 @@ sem aspas e sem o prefixo Bearer. A Public Key e o Client Secret são outros cam
 Selecione Production. Guarde o valor somente nas variáveis privadas da Vercel.
 Nunca envie seu token no HTML, no ZIP, no repositório ou em mensagens.
 
+SE VOCÊ JÁ CADASTROU O TOKEN
+
+Atualize os arquivos do projeto existente com o conteúdo deste ZIP e faça
+um novo deploy em Production. Mantenha os valores privados na Vercel.
+Se o banco da loja já foi inicializado, preserve as tabelas e os pedidos.
+Não é preciso criar outra aplicação no Mercado Pago.
+
+O e-mail e o CPF podem ser digitados antes de o Pix ficar disponível.
+Se aparecer um aviso, toque em “Tentar novamente”. A verificação mantém
+os dados na página e não gera nenhuma cobrança. Para gerar o Pix, confira
+os dados e marque o aceite dos termos.
+
+Se o botão continuar indisponível, abra o checkout pelo domínio de produção.
+Na Vercel, abra Logs no projeto e procure por [Pix] na rota /api/pedidos.
+As mensagens indicam possíveis variáveis ausentes, falhas de conexão ou
+tabelas em falta, sem mostrar os segredos. Compare os nomes com o passo 4.
+Confira se a loja usa o mesmo domínio de NEXT_PUBLIC_SITE_URL.
+Depois de mudar uma variável, publique novamente. Enviar somente index.html
+não instala o servidor de pagamentos.
+
 1. IMPORTE A LOJA
 
 Extraia o ZIP. Envie todos os arquivos da raiz para um repositório privado
@@ -64,7 +84,8 @@ no webhook. Só a variável NEXT_PUBLIC_SITE_URL é pública.
 
 5. CONFIRA ANTES DE VENDER
 
-Abrir index.html diretamente no celular permite testar o catálogo e o carrinho.
+Abrir index.html diretamente no celular permite testar o catálogo, o carrinho
+e o formulário com dados fictícios. A cópia local não gera cobrança.
 Para processar o Pix, acesse o endereço da aplicação completa na Vercel.
 Siga os testes do README.md antes de divulgar a loja. Confira também a
 central de downloads, a capa iOS Externo, os termos e os dados de atendimento.
@@ -73,6 +94,7 @@ WhatsApp (64) 99916-0771. O projeto foi testado localmente com Pix simulado.
 Nenhuma cobrança real foi feita.
 
 Documentação
+https://vercel.com/docs/logs/runtime
 https://vercel.com/docs/environment-variables/managing-environment-variables
 https://vercel.com/docs/project-configuration/vercel-json
 https://www.mercadopago.com.br/developers/pt/docs/checkout-api-payments/additional-content/your-integrations/credentials

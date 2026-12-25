@@ -1,7 +1,7 @@
 import 'server-only'
 import { randomBytes } from 'node:crypto'
 import { NextResponse, type NextRequest } from 'next/server'
-import { hash } from './db'
+import { checkDatabase, hash } from './db'
 import { Mismatch } from './payment'
 import { settings, StoreError } from './settings'
 
@@ -33,9 +33,10 @@ function session(req: NextRequest) {
   const key = req.cookies.get(cookie)?.value
   return key && /^[a-f0-9]{64}$/.test(key) ? key : null
 }
-export function startSession(req: NextRequest) {
+export async function startSession(req: NextRequest) {
   const { url } = settings()
-  const response = json({ enabled: true })
+  await checkDatabase()
+  const response = json({ enabled: true, site: url })
   if (!session(req))
     response.cookies.set(cookie, randomBytes(32).toString('hex'), {
       path: '/api/pedidos',
@@ -54,8 +55,7 @@ export function ownerHash(req: NextRequest) {
 export async function readBody(req: NextRequest): Promise<Record<string, unknown>> {
   if (!req.headers.get('content-type')?.toLowerCase().startsWith('application/json'))
     throw new StoreError(415, 'Formato inválido.')
-  if (Number(req.headers.get('content-length')) > 16384)
-    throw new StoreError(413, 'Pedido muito grande.')
+  if (Number(req.headers.get('content-length')) > 16384) throw new StoreError(413, 'Pedido muito grande.')
   const reader = req.body?.getReader()
   if (!reader) throw new StoreError(400, 'Dados ausentes.')
   const chunks: Uint8Array[] = []

@@ -20,26 +20,21 @@ async function send(path: string, body?: object, idempotency?: string): Promise<
     body: body ? JSON.stringify(body) : undefined,
   })
   if (response.status === 429)
-    throw new StoreError(
-      429,
-      'O Mercado Pago está recebendo muitas consultas. Tente novamente em um minuto.',
-    )
+    throw new StoreError(429, 'O Mercado Pago está recebendo muitas consultas. Tente novamente em um minuto.')
   if (body && [400, 422].includes(response.status))
     throw new StoreError(
       422,
       'O Mercado Pago não aceitou a solicitação. Confira o e-mail e o CPF. Se persistir, fale com o suporte.',
       true,
     )
-  if (response.status === 401 || response.status === 403)
-    throw new StoreError(
-      503,
-      'O Pix está indisponível na conta da loja. Entre em contato com o suporte.',
+  if (response.status === 401 || response.status === 403) {
+    console.error(
+      '[Pix] O Mercado Pago recusou a autorização. Confira MERCADO_PAGO_ACCESS_TOKEN e a conta recebedora.',
     )
+    throw new StoreError(503, 'O Pix está indisponível na conta da loja. Entre em contato com o suporte.')
+  }
   if (!response.ok)
-    throw new StoreError(
-      502,
-      'O Mercado Pago não respondeu como esperado. Tente novamente em instantes.',
-    )
+    throw new StoreError(502, 'O Mercado Pago não respondeu como esperado. Tente novamente em instantes.')
   const result = (await response.json()) as MPResponse
   if (result.live_mode === false && process.env.VERCEL_ENV === 'production')
     throw new Mismatch('Cobrança de teste em produção.')

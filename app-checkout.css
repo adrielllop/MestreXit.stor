@@ -184,6 +184,42 @@
   justify-content: flex-start;
   color: var(--neon);
 }
+.checkout-warning {
+  margin-top: 0;
+}
+.checkout-retry {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 12px;
+  flex-wrap: wrap;
+  margin: 7px 0 -5px;
+}
+.checkout-retry button,
+.checkout-retry .support {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 42px;
+  margin: 0;
+  color: #ffad57;
+  font-size: 13px;
+  font-weight: 600;
+  gap: 7px;
+}
+.checkout-retry button:hover,
+.checkout-retry .support:hover {
+  color: #fff;
+}
+.buyer button[type='submit']:disabled {
+  background: #28231f;
+  border-color: #534133;
+  color: #d2c0b0;
+  opacity: 1;
+}
+.buyer input:not([type='checkbox']) {
+  scroll-margin-block: 24px;
+}
 .copy {
   min-height: 41px;
   color: #eee;

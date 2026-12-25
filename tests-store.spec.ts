@@ -38,6 +38,12 @@ for (const width of [360, 390, 412, 768, 1024, 1440]) {
     await noOverflow(page)
     await page.getByRole('link', { name: 'Comprar agora' }).click()
     await expect(page.locator('form').getByRole('alert')).toContainText('Pix está indisponível')
+    await expect(page.getByLabel('E-mail do pagador')).toBeEditable()
+    await expect(page.getByLabel('CPF do pagador')).toBeEditable()
+    await page.getByLabel('E-mail do pagador').fill('exemplo@example.invalid')
+    await page.getByLabel('CPF do pagador').fill('00000000000')
+    await expect(page.getByLabel('CPF do pagador')).toHaveValue('000.000.000-00')
+    await page.getByRole('checkbox').check()
     await expect(page.getByRole('button', { name: 'Gerar Pix' })).toBeDisabled()
     await expect(page.locator('.summary-box')).toContainText('30 dias')
     await noOverflow(page)
@@ -47,6 +53,77 @@ for (const width of [360, 390, 412, 768, 1024, 1440]) {
     expect(errors).toEqual([])
   })
 }
+test('o pagador pode digitar durante a verificação e tentar novamente sem perder os dados', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 360, height: 800 })
+  let release!: () => void
+  const delay = new Promise<void>((resolve) => {
+    release = resolve
+  })
+  let checks = 0
+  let posts = 0
+  await page.route('**/api/pedidos', async (route) => {
+    if (route.request().method() !== 'GET') {
+      posts++
+      return route.abort()
+    }
+    checks++
+    if (checks === 1) {
+      await delay
+      return route.fulfill({ status: 503, json: { enabled: true, message: 'Pix indisponível no momento.' } })
+    }
+    return route.fulfill({ json: { enabled: true, site: new URL(route.request().url()).origin } })
+  })
+  await page.goto('/checkout?produto=ios-externo&plano=24h')
+  const email = page.getByLabel('E-mail do pagador')
+  const cpf = page.getByLabel('CPF do pagador')
+  const submit = page.locator('form.buyer button[type=submit]')
+  await expect(submit).toContainText('Verificando')
+  await email.fill('pagador@example.invalid')
+  await cpf.pressSequentially('00000000000')
+  await expect(cpf).toHaveValue('000.000.000-00')
+  await page.getByRole('checkbox').check()
+  await expect(submit).toBeDisabled()
+  release()
+  await expect(page.locator('form.buyer').getByRole('alert')).toContainText('indisponível')
+  await expect(submit).toBeDisabled()
+  await expect(email).toBeEditable()
+  await expect(cpf).toBeEditable()
+  await page.getByRole('button', { name: 'Tentar novamente' }).click()
+  await expect(submit).toBeEnabled()
+  await expect(email).toHaveValue('pagador@example.invalid')
+  await expect(cpf).toHaveValue('000.000.000-00')
+  await expect(page.getByRole('checkbox')).toBeChecked()
+  await submit.click()
+  await expect(page.locator('form.buyer').getByRole('alert')).toContainText('11 dígitos')
+  await expect(cpf).toBeFocused()
+  expect(checks).toBe(2)
+  expect(posts).toBe(0)
+  const saved = await page.evaluate(() => JSON.stringify([localStorage, sessionStorage]))
+  expect(saved).not.toContain('pagador@example.invalid')
+  expect(saved).not.toContain('00000000000')
+})
+test('checkout, termos, privacidade e reembolso mostram a política da loja', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 })
+  await page.goto('/checkout?produto=proxy-remote-android&plano=1h')
+  for (const name of ['termos', 'privacidade', 'reembolso']) {
+    await expect(page.locator('.consent a[href="/' + name + '"]')).toHaveAttribute('target', '_blank')
+  }
+  await page.goto('/termos')
+  await expect(page.locator('.policy')).toContainText(store.refundRule)
+  await page.getByRole('link', { name: 'Ver política de reembolso' }).click()
+  await expect(page.locator('.policy')).toContainText(store.refundRule)
+  await expect(page.locator('.policy')).toContainText('7 dias')
+  await expect(page.getByRole('link', { name: 'Solicitar reembolso pelo WhatsApp' })).toHaveAttribute(
+    'href',
+    store.whatsapp,
+  )
+  await noOverflow(page)
+  await page.goto('/privacidade')
+  await expect(page.locator('.policy')).toContainText('Não gravamos o CPF no banco de pedidos')
+  await noOverflow(page)
+})
 test('Android e iOS em seções independentes na vitrine, na busca e nas recomendações', async ({ page }) => {
   await page.goto('/')
   const android = page.getByRole('region', { name: 'Android', exact: true })

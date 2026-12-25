@@ -614,6 +614,27 @@ dialog::backdrop {
   font: 700 24px var(--heading);
   margin-bottom: 6px;
 }
+.policy-actions {
+  border-top: 1px solid var(--line);
+  padding-top: 18px;
+  display: flex;
+  gap: 1px 16px;
+  align-items: center;
+  flex-wrap: wrap;
+  color: var(--muted);
+  font-size: 14px;
+}
+.policy-actions a {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  min-height: 44px;
+  color: #ff9e49;
+  font-weight: 600;
+}
+.policy-actions a:hover {
+  color: #fff;
+}
 /* As duas opções de iOS dividem a linha no computador. */
 @media (min-width: 881px) {
   .short-list {

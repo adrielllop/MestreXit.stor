@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { ArrowLeft } from 'lucide-react'
+import { ArrowLeft, ArrowRight } from 'lucide-react'
 import { policies, store } from '@/config/store'
 import { Support } from '@/components/Elements'
 const text = {
@@ -8,7 +8,11 @@ const text = {
       'Licenças digitais',
       'Confira a plataforma e a duração antes de pagar. Cada unidade comprada dá direito a uma key para um dispositivo.',
     ],
-    ['Pagamento e retirada', store.checkoutNotice],
+    [
+      'Pagamento e entrega da key',
+      'O Mercado Pago processa o Pix. Depois da confirmação, abra a página do pedido e toque em “Solicitar minha key pelo WhatsApp”. A equipe confere o pedido e envia a licença na conversa.',
+    ],
+    ['Reembolso', store.refundRule],
     [
       'Uso dos produtos',
       store.disclaimer + ' Consulte as regras do aplicativo antes de instalar ou usar modificações.',
@@ -16,26 +20,35 @@ const text = {
   ],
   privacidade: [
     [
-      'Dados do pagamento',
-      'O e-mail e os itens da compra ficam vinculados ao pedido. O CPF é enviado ao Mercado Pago para processar o Pix. A loja não grava o CPF no banco de pedidos.',
+      'E-mail e CPF do pagador',
+      'Ao tocar em “Gerar Pix”, você envia os dados do pagador à MestreXit Stor. Encaminhamos o e-mail e o CPF ao Mercado Pago para processar a cobrança. O e-mail fica associado à compra. Não gravamos o CPF no banco de pedidos.',
+    ],
+    [
+      'Registro da compra',
+      'Guardamos os itens, valores, datas, aceite dos termos, referências do pedido e do Pix e registros de pagamento e entrega. Usamos esses dados para entregar a licença, atender solicitações, conferir reembolsos e cumprir obrigações legais.',
     ],
     [
       'Neste navegador',
-      'O carrinho e o número do pedido mais recente ficam salvos neste navegador. Um cookie privado permite consultar cada pedido. Se você apagar os dados do site, poderá precisar da ajuda do suporte.',
+      'O navegador guarda o carrinho e o número do último pedido. Um cookie de acesso com validade de 60 dias permite acompanhar a compra no mesmo navegador. A aba também guarda um identificador temporário para evitar cobranças repetidas. Esses registros não incluem seu e-mail nem seu CPF.',
     ],
     [
-      'Atendimento',
-      'Ao solicitar a key, você escolhe se envia pelo WhatsApp a referência do pedido, os itens e o total. Para dúvidas ou solicitações sobre seus dados, entre em contato pelo canal abaixo.',
+      'WhatsApp e seus dados',
+      'Você decide se envia a mensagem de retirada pelo WhatsApp. Ela inclui o número do pedido, os itens e o valor pago. Para consultar ou corrigir seus dados ou solicitar a exclusão quando aplicável, use o atendimento abaixo. Não envie seu CPF, senhas ou dados bancários na conversa.',
     ],
   ],
   reembolso: [
+    ['Falha no site', store.refundRule],
     [
-      'Solicitação',
-      'Para solicitar a análise de um reembolso, entre em contato pelo WhatsApp da loja. Informe o número do pedido e o motivo do contato. Não envie senhas ou dados bancários.',
+      'Direitos do consumidor',
+      'Se a compra estiver sujeita ao direito de arrependimento do art. 49 do Código de Defesa do Consumidor, você pode desistir em até 7 dias, sem justificar o motivo, com devolução integral dos valores pagos. O prazo conta da contratação ou do recebimento do produto ou serviço, conforme o caso. Também permanecem os direitos previstos em lei em caso de defeito ou descumprimento da oferta, inclusive falta de entrega.',
+    ],
+    [
+      'Como solicitar',
+      'Fale com a equipe pelo WhatsApp abaixo e informe o número do pedido, se disponível. Se houve uma falha no site, conte o que aconteceu. Caso o valor já tenha saído da conta, evite pagar novamente. Não envie CPF, senhas ou dados bancários.',
     ],
     [
       'Acompanhamento',
-      'Consulte a equipe sobre a sua solicitação. Quando o Mercado Pago registrar um reembolso, o pedido será atualizado e a retirada da key ficará indisponível.',
+      'A equipe atende as solicitações pelo WhatsApp. Quando o Mercado Pago confirmar o reembolso, a página do pedido mostrará a atualização e a retirada da key ficará indisponível.',
     ],
   ],
 }
@@ -53,7 +66,17 @@ export function PolicyScreen({ slug }: { slug: keyof typeof policies }) {
           <p>{p}</p>
         </section>
       ))}
-      <Support>{store.phoneLabel}</Support>
+      <div className="policy-actions">
+        <Support>
+          {slug === 'reembolso' ? 'Solicitar reembolso pelo WhatsApp' : 'Atendimento pelo WhatsApp'}
+        </Support>
+        <span>{store.phoneLabel}</span>
+        {slug === 'termos' && (
+          <Link href="/reembolso">
+            Ver política de reembolso <ArrowRight size={16} aria-hidden />
+          </Link>
+        )}
+      </div>
     </article>
   )
 }

@@ -18,5 +18,4 @@ export function formatCPF(value: string) {
     .replace(/^(\d{3}\.\d{3})(\d)/, '$1.$2')
     .replace(/\.(\d{3})(\d)/, '.$1-$2')
 }
-export const unavailable =
-  'O Pix está indisponível. A loja precisa concluir a configuração do pagamento. Você pode continuar explorando os produtos.'
+export const unavailable = 'O Pix está indisponível. A loja precisa conferir a configuração do pagamento.'

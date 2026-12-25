@@ -41,6 +41,10 @@ const faq = [
     'Como escolho a duração?',
     'Abra o produto e selecione um dos períodos disponíveis. O preço será atualizado antes da compra.',
   ],
+  [
+    'Quando posso pedir reembolso?',
+    store.refundRule + ' Veja a política de reembolso no rodapé ou fale com a equipe pelo WhatsApp.',
+  ],
   ['Como falo com o suporte?', 'Chame a MestreXit Stor no WhatsApp ' + store.phoneLabel + '.'],
 ]
 

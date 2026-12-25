@@ -6,15 +6,17 @@ import { checkout } from '@/server/orders'
 export const runtime = 'nodejs'
 export async function GET(req: NextRequest) {
   try {
-    return startSession(req)
+    return await startSession(req)
   } catch (error) {
     return fail(error)
   }
 }
 export async function POST(req: NextRequest) {
   try {
-    if (req.headers.get('origin') !== settings().url)
+    if (req.headers.get('origin') !== settings().url) {
+      console.error('[Pix] O domínio da compra não coincide com NEXT_PUBLIC_SITE_URL.')
       throw new StoreError(403, 'Abra a loja pelo endereço oficial para concluir o pagamento.')
+    }
     const owner = ownerHash(req)
     await rateLimit('checkout:' + owner, 8)
     const ip = req.headers.get('x-real-ip')

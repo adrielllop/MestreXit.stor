@@ -18,6 +18,23 @@ export function db() {
   return memory.mxPool
 }
 export const hash = (text: string) => createHash('sha256').update(text).digest('hex')
+// A consulta valida as tabelas sem ler dados de compradores nem criar pedidos.
+export async function checkDatabase() {
+  try {
+    await db().query('SELECT 1 FROM orders, payment_events, request_windows LIMIT 0')
+  } catch (error) {
+    const code = (error as { code?: string })?.code
+    if (code === '42P01')
+      console.error('[Pix] Tabelas ausentes. Confira INICIAR-BANCO.sql no PostgreSQL da loja.')
+    else if (code === '42501')
+      console.error('[Pix] Confira as permissões de acesso às tabelas do PostgreSQL.')
+    else
+      console.error(
+        '[Pix] Falha de conexão com o PostgreSQL. Confira DATABASE_URL e a disponibilidade do banco.',
+      )
+    throw new StoreError(503, 'O Pix está indisponível no momento. Tente novamente em instantes.')
+  }
+}
 export async function rateLimit(bucket: string, maximum: number) {
   const result = await db().query<{ hits: number }>(
     `

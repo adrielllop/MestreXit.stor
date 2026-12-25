@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { ArrowLeft, Info, LockKeyhole, LoaderCircle, ShoppingBag } from 'lucide-react'
+import { ArrowLeft, Info, LockKeyhole, LoaderCircle, RefreshCw, ShoppingBag } from 'lucide-react'
 import { useShop } from './Cart'
 import { Pix, Slashes, Support } from './Elements'
 import { BackToShop, OrderSummary } from './OrderUI'
@@ -13,7 +13,8 @@ import { store } from '@/config/store'
 export function Checkout({ productId, planId }: { productId?: string; planId?: string }) {
   const { lines: cart, ready, ordered, show, last } = useShop()
   const router = useRouter()
-  const [availability, setAvailability] = useState<'checking' | 'ready' | 'unavailable'>('checking')
+  const [availability, setAvailability] = useState<'checking' | 'ready' | 'unavailable' | 'local'>('checking')
+  const [attempt, retry] = useState(0)
   const [reason, setReason] = useState('')
   const [error, setError] = useState('')
   const [cpf, setCPF] = useState('')
@@ -27,48 +28,82 @@ export function Checkout({ productId, planId }: { productId?: string; planId?: s
   const total = totalOf(lines)
   useEffect(() => {
     let active = true
+    const controller = new AbortController()
+    const timeout = window.setTimeout(() => controller.abort(), 12000)
     async function start() {
       try {
         if (!['http:', 'https:'].includes(window.location.protocol)) {
-          if (active) {
-            setAvailability('unavailable')
-            setReason(
-              'Você abriu uma cópia local da loja. Para gerar e confirmar um Pix, acesse a loja online com o servidor de pagamentos configurado.',
-            )
-          }
+          setAvailability('local')
+          setReason(
+            'Você abriu uma cópia local. Use dados fictícios para testar o formulário. Para pagar, abra a loja online.',
+          )
           return
         }
-        const response = await fetch('/api/pedidos', { cache: 'no-store' })
+        const response = await fetch('/api/pedidos', {
+          cache: 'no-store',
+          redirect: 'error',
+          signal: controller.signal,
+        })
+        if (!active) return
         if (!response.headers.get('content-type')?.includes('application/json')) {
-          if (active) {
-            setAvailability('unavailable')
-            setReason(
-              'Este endereço não está conectado ao servidor de pagamentos. Você pode conferir os itens e falar com a loja.',
-            )
-          }
+          setAvailability('unavailable')
+          setReason('Este endereço não está conectado ao servidor de pagamentos da loja.')
           return
         }
         const result = await response.json()
         if (!active) return
-        setAvailability(result.enabled ? 'ready' : 'unavailable')
-        setReason(result.message || '')
+        if (!response.ok || result?.enabled !== true) {
+          setAvailability('unavailable')
+          setReason(
+            typeof result?.message === 'string' ? result.message : 'O Pix está indisponível no momento.',
+          )
+          return
+        }
+        if (result.site && result.site !== window.location.origin) {
+          setAvailability('unavailable')
+          setReason(
+            'O endereço desta página é diferente do endereço de pagamento da loja. Confirme o link com o suporte.',
+          )
+          return
+        }
+        setAvailability('ready')
+        setReason('')
       } catch {
         if (active) {
           setAvailability('unavailable')
-          setReason('Não foi possível conectar à loja. Atualize a página para tentar novamente.')
+          setReason('Não foi possível verificar o Pix. Confira a conexão e tente novamente.')
         }
+      } finally {
+        window.clearTimeout(timeout)
       }
     }
     void start()
     return () => {
       active = false
+      controller.abort()
+      window.clearTimeout(timeout)
     }
-  }, [])
+  }, [attempt])
+  function checkAgain() {
+    setAvailability('checking')
+    setReason('')
+    retry((n) => n + 1)
+  }
   async function pay(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
     if (lock.current || availability !== 'ready' || !accepted || !lines.length) return
     const email = String(new FormData(e.currentTarget).get('email') || '').trim()
-    if (!validEmail(email) || !validCPF(cpf)) return setError('Confira o e-mail e os 11 dígitos do CPF.')
+    if (!validEmail(email)) {
+      e.currentTarget.querySelector<HTMLInputElement>('[name=email]')?.focus()
+      return setError('Confira o e-mail do pagador.')
+    }
+    if (!validCPF(cpf)) {
+      e.currentTarget.querySelector<HTMLInputElement>('[name=cpf]')?.focus()
+      return setError('Confira os 11 dígitos do CPF do pagador.')
+    }
+    if (!window.crypto?.randomUUID) {
+      return setError('Abra a loja em um navegador atualizado pelo endereço HTTPS para gerar o Pix.')
+    }
     setError('')
     setWorking(true)
     lock.current = true
@@ -89,6 +124,8 @@ export function Checkout({ productId, planId }: { productId?: string; planId?: s
     try {
       const response = await fetch('/api/pedidos', {
         method: 'POST',
+        redirect: 'error',
+        signal: AbortSignal.timeout(35000),
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           email,
@@ -142,24 +179,23 @@ export function Checkout({ productId, planId }: { productId?: string; planId?: s
       </h1>
       <div className="payment-grid checkout-grid">
         <OrderSummary lines={lines} total={total} edit={direct ? undefined : show} />
-        <form className="order-box buyer" onSubmit={pay}>
+        <form className="order-box buyer" method="post" onSubmit={pay}>
           <h2>
             <Pix />
             Pagamento via Pix
           </h2>
-          <p>Use os dados do pagador para gerar o Pix no Mercado Pago.</p>
-          {availability === 'unavailable' && (
-            <div className="warning" role="alert">
-              {reason} <Support>Falar com o suporte</Support>
-            </div>
-          )}
-          <fieldset disabled={availability !== 'ready' || working}>
+          <p>{availability === 'local' ? reason : 'Informe os dados de quem vai pagar o Pix.'}</p>
+          <fieldset disabled={working} onChange={() => setError('')}>
             <label>
-              E-mail
+              E-mail do pagador
               <input
                 type="email"
                 name="email"
+                inputMode="email"
                 autoComplete="email"
+                autoCapitalize="none"
+                spellCheck={false}
+                enterKeyHint="next"
                 maxLength={254}
                 required
                 placeholder="seu@email.com"
@@ -172,6 +208,7 @@ export function Checkout({ productId, planId }: { productId?: string; planId?: s
                 name="cpf"
                 value={formatCPF(cpf)}
                 inputMode="numeric"
+                enterKeyHint="done"
                 placeholder="000.000.000-00"
                 onChange={(e) => setCPF(e.target.value.replace(/\D/g, '').slice(0, 11))}
                 autoComplete="off"
@@ -184,24 +221,34 @@ export function Checkout({ productId, planId }: { productId?: string; planId?: s
               <span>{store.checkoutNotice}</span>
             </div>
             <label className="consent">
-              <input
-                type="checkbox"
-                required
-                checked={accepted}
-                onChange={(e) => accept(e.target.checked)}
-              />
+              <input type="checkbox" required checked={accepted} onChange={(e) => accept(e.target.checked)} />
               <span>
-                Li e aceito os{' '}
-                <Link href="/termos" target="_blank">
+                Aceito os{' '}
+                <Link href="/termos" target="_blank" rel="noopener noreferrer">
                   termos de uso
                 </Link>{' '}
                 e li a{' '}
-                <Link href="/privacidade" target="_blank">
+                <Link href="/privacidade" target="_blank" rel="noopener noreferrer">
                   política de privacidade
+                </Link>{' '}
+                e a{' '}
+                <Link href="/reembolso" target="_blank" rel="noopener noreferrer">
+                  política de reembolso
                 </Link>
                 .
               </span>
             </label>
+            {availability === 'unavailable' && (
+              <div className="warning checkout-warning" role="alert">
+                <p>{reason}</p>
+                <div className="checkout-retry">
+                  <button type="button" onClick={checkAgain}>
+                    <RefreshCw size={15} aria-hidden /> Tentar novamente
+                  </button>
+                  <Support>Falar com o suporte</Support>
+                </div>
+              </div>
+            )}
             {error && (
               <div className="warning" role="alert">
                 {error}
@@ -217,6 +264,11 @@ export function Checkout({ productId, planId }: { productId?: string; planId?: s
                   <LoaderCircle size={19} className="animate-spin" />
                   Gerando Pix...
                 </>
+              ) : availability === 'checking' ? (
+                <>
+                  <LoaderCircle size={19} className="animate-spin" />
+                  Verificando Pix...
+                </>
               ) : (
                 <>
                   <Pix size={20} />
@@ -226,7 +278,10 @@ export function Checkout({ productId, planId }: { productId?: string; planId?: s
             </button>
           </fieldset>
           <small>
-            <LockKeyhole size={14} />O Pix será processado pelo Mercado Pago.
+            <LockKeyhole size={14} />
+            {availability === 'local'
+              ? 'Esta cópia local não envia dados nem gera cobranças.'
+              : 'Pagamento via Mercado Pago. O CPF não fica salvo no pedido.'}
           </small>
         </form>
       </div>
