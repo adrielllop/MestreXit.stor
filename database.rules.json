@@ -1,0 +1,22 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "mestrexit": {
+      "publico": {
+        ".read": true,
+        "eventos": {
+          "$venda": {
+            "$evento": {
+              ".write": "!data.exists() && newData.exists() && $venda.matches(/^VD-[A-F0-9]{16}$/) && $evento.matches(/^[a-zA-Z0-9_-]{43}$/)",
+              ".validate": "newData.isString() && newData.val().length >= 60 && newData.val().length <= 24000"
+            }
+          }
+        },
+        "aviso": {
+          ".write": "newData.isNumber() && newData.val() <= now && newData.val() >= now - 60000"
+        }
+      }
+    }
+  }
+}

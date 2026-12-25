@@ -1,0 +1,104 @@
+MESTREXIT STOR  •  VENDAS PÚBLICAS SEM LOGIN
+
+Extraia os dois ZIPs em pastas separadas. Cada um tem seu próprio index.html.
+Não misture os arquivos.
+
+Não há variável de Firebase para preencher. A URL já está no código.
+https://mestrexitstor-default-rtdb.firebaseio.com/
+
+Loja na Vercel
+MERCADO_PAGO_ACCESS_TOKEN
+
+Painel na Vercel
+Nenhuma variável.
+
+O token do Mercado Pago deve ficar somente na loja, em Production.
+Se ele já está no projeto correto, mantenha-o. Não cole esse valor no
+Firebase, no painel, no HTML, em mensagens ou em arquivos do projeto.
+
+1. PUBLIQUE AS REGRAS DO FIREBASE
+
+Abra https://console.firebase.google.com/project/mestrexitstor/database
+Selecione Realtime Database e abra a aba Regras da instância correta.
+
+O arquivo database.rules.json do ZIP da loja contém as regras desta versão.
+Se o banco só atende esta loja e ainda está vazio, copie todo o conteúdo
+do arquivo para a aba Regras e toque em Publicar. Não cole na aba Dados.
+
+Caso o banco já tenha outros usos, salve as regras anteriores e incorpore
+apenas o trecho mestrexit > publico nas regras existentes. Preserve as
+outras áreas do banco. Se a raiz ou uma pasta superior permitir gravação
+irrestrita, as regras dos filhos não poderão bloquear alterações ou exclusões.
+Revise esses acessos antes de publicar. Não apague dados para fazer a troca.
+
+A área /mestrexit/publico aceita leitura e criação de eventos sem login.
+O painel também abre sem senha. O modelo de regras impede editar ou apagar
+eventos existentes por acesso anônimo. Não libera as outras áreas do banco.
+
+2. ATUALIZE O SITE DA LOJA
+
+Use o conteúdo de MestreXit-Loja.zip no projeto atual da loja na Vercel.
+A raiz do projeto é a pasta que contém package.json e index.html da loja.
+Use Next.js e Node.js 24. Faça um novo deploy em Production.
+
+Mantenha a variável privada MERCADO_PAGO_ACCESS_TOKEN. Deixe DATABASE_URL
+vazia no modo direto. Se já usa PostgreSQL, preserve a configuração anterior.
+
+O painel já aponta para o domínio da sua captura de tela.
+https://mestre-xit-stor.vercel.app
+
+Depois da publicação, confira no navegador o endereço abaixo.
+https://mestre-xit-stor.vercel.app/api/vendas
+
+Se ainda não houve vendas nesta versão, o resultado esperado é {"vendas":{}}.
+Se receber 404, confira o domínio e a versão publicada. Se receber 503,
+confira o token, as regras e a conexão com o Firebase nos Logs da loja.
+Se o domínio da loja mudou, troque-o nos arquivos index.html e vercel.json
+do ZIP do painel antes de publicá-lo.
+
+3. PUBLIQUE O PAINEL
+
+Use o conteúdo de MestreXit-Painel-ADM.zip em outro projeto na Vercel.
+A raiz é a pasta que contém o package.json do painel.
+Escolha Other, Node.js 24, instalação npm ci, build npm run build e saída dist.
+Essas opções de instalação e build também estão no vercel.json do painel.
+Não cadastre credenciais. Ao abrir o link publicado, a lista aparece sem login.
+
+Abrir o index.html do painel como arquivo local mostra exemplos identificados
+como demonstração. Eles não entram no histórico de vendas.
+
+4. QUANDO A VENDA APARECE
+
+No modo direto, o cliente paga o Pix e volta à tela do pedido. Quando a loja
+confirma o pagamento no Mercado Pago, o painel recebe a atualização.
+
+Para registrar também pagamentos com a página do cliente fechada, configure
+Webhooks no Mercado Pago para o evento Pagamentos usando a URL de produção
+da LOJA. Se o domínio permanecer o mesmo, use este endereço.
+
+https://mestre-xit-stor.vercel.app/api/webhooks/mercadopago
+
+Nesse caso, adicione a assinatura secreta do webhook na Vercel da loja.
+MERCADO_PAGO_WEBHOOK_SECRET
+
+Essa variável é do Mercado Pago. Ela é opcional no modo direto e necessária
+para o aviso com a página fechada. Se mudar uma variável, publique de novo.
+
+5. O QUE FICA PÚBLICO
+
+Qualquer pessoa pode ver produtos vendidos, datas e horas de aprovação,
+planos, quantidades, preços, totais e códigos públicos VD-. CPF, e-mail, ID
+do Pix e número de retirada MX- ficam fora da resposta pública. A busca
+aceita o MX- completo e calcula o código público no próprio navegador.
+
+Não use o painel como comprovante para entregar a key. Confira o pagamento
+na conta recebedora. O painel não registra a entrega feita pelo WhatsApp.
+
+O servidor só exibe eventos que consegue verificar. Uma área aberta a
+gravações também aceita tentativas de envio de dados inválidos, que podem
+consumir a cota do Firebase. Acompanhe o uso no console.
+
+Esta versão usa um novo caminho no banco. Não importa automaticamente o
+histórico da versão anterior. O token atual da loja protege os registros.
+Se precisar trocá-lo, planeje antes a migração dos registros. Com um token
+diferente, a loja não consegue ler as vendas protegidas pelo anterior.

@@ -3,12 +3,14 @@ import { fail, json } from '@/server/http'
 import { settings, usesDatabase } from '@/server/settings'
 import { onPaymentEvent } from '@/server/orders'
 import { validSignature } from '@/server/payment'
+import { onDirectPaymentEvent } from '@/server/sales'
 export const runtime = 'nodejs'
 
 export async function POST(req: NextRequest) {
   try {
-    if (!usesDatabase()) return json({ received: false }, 404)
-    const { secret } = settings()
+    const postgres = usesDatabase()
+    const secret = postgres ? settings().secret : process.env.MERCADO_PAGO_WEBHOOK_SECRET?.trim()
+    if (!secret) return json({ received: false }, 404)
     const query = req.nextUrl.searchParams
     const ids = query.getAll('data.id')
     if (
@@ -23,7 +25,8 @@ export async function POST(req: NextRequest) {
       return json({ received: false }, 401)
     if (query.has('type') && query.get('type') !== 'payment') return json({ received: true })
     // Não usamos status, valor ou URLs do corpo da notificação.
-    await onPaymentEvent(ids[0])
+    if (postgres) await onPaymentEvent(ids[0])
+    else await onDirectPaymentEvent(ids[0])
     return json({ received: true })
   } catch (error) {
     return fail(error)

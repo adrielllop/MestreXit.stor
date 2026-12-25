@@ -13,6 +13,7 @@ import {
   type MPResponse,
 } from './payment'
 import { settings, StoreError } from './settings'
+import { mirrorSale } from './sales'
 
 interface Row extends Expected {
   verification_hold: boolean
@@ -120,6 +121,7 @@ export async function applyPayment(
   if (expectedRef && expectedRef !== ref) throw new Mismatch()
   if (typeof ref !== 'string' || !isReference(ref)) return
   const conn = await db().connect()
+  let confirmed: { row: Row; next: ReturnType<typeof validatePayment> } | undefined
   try {
     await conn.query('BEGIN')
     const row = (await conn.query<Row>('SELECT * FROM orders WHERE reference=$1 FOR UPDATE', [ref])).rows[0]
@@ -164,6 +166,7 @@ export async function applyPayment(
       )
     }
     await conn.query('COMMIT')
+    confirmed = { row, next }
   } catch (error) {
     await conn.query('ROLLBACK')
     if (error instanceof Mismatch) {
@@ -176,6 +179,8 @@ export async function applyPayment(
   } finally {
     conn.release()
   }
+  if (confirmed)
+    await mirrorSale(ref, confirmed.row.collector_id, confirmed.row.items, confirmed.next, source)
 }
 export async function onPaymentEvent(paymentId: string) {
   const payment = await fetchPayment(paymentId)

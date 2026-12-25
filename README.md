@@ -2,7 +2,7 @@
 
 **Para publicar, comece por LEIA-PRIMEIRO-VERCEL.txt.** O nome do campo do token na Vercel é `MERCADO_PAGO_ACCESS_TOKEN`. Informe o valor privado somente no ambiente do servidor. No modo direto essa é a única variável necessária para o checkout. PostgreSQL e webhook são opcionais.
 
-Todos os arquivos estão na raiz do ZIP, inclusive `index.html`, `package.json` e `vercel.json`. Extraia em um local vazio e mantenha os nomes originais. O comando `npm ci` chama `preparar.mjs` para criar as pastas internas do Next.js. O build também executa essa etapa, sem exigir a criação manual de pastas. No site publicado, `/index.html` redireciona para a página inicial da aplicação.
+Todos os arquivos da loja estão na raiz do ZIP da loja, inclusive `index.html`, `package.json` e `vercel.json`. Extraia em um local vazio e mantenha os nomes originais. O comando `npm ci` chama `preparar.mjs` para criar as pastas internas do Next.js. O build também executa essa etapa, sem exigir a criação manual de pastas. No site publicado, `/index.html` redireciona para a página inicial da aplicação.
 
 **Para editar**, use os arquivos da raiz. O script copia, por exemplo, `config-products.ts` para `src/config/products.ts` e `config-store.ts` para `src/config/store.ts`. Se estiver com o servidor local aberto, rode `node preparar.mjs` após salvar uma mudança na raiz. Não altere as cópias internas nem as envie ao Git. Para adicionar novos arquivos, inclua a correspondência de nomes em `preparar.mjs`.
 
@@ -10,7 +10,19 @@ Loja em português para licenças digitais de Android e iOS. O cliente escolhe o
 
 A loja usa Next.js com App Router, TypeScript, React, Tailwind CSS, Framer Motion, Lucide e, opcionalmente, PostgreSQL. As fontes, a logo e as cinco capas estão no projeto ou nas dependências locais. A loja publicada funciona sem computador ligado. O modo com banco inclui comandos para registrar as entregas da equipe.
 
-## Publicar com apenas o token do Mercado Pago
+## Painel público de vendas
+
+O Firebase já está endereçado no código. Publique as regras de `database.rules.json` e siga `CONFIGURAR-FIREBASE.txt`. O painel não solicita login e não precisa de nenhuma variável. A loja usa o token de produção existente no servidor.
+
+As regras permitem leitura e inclusão de novos eventos em `mestrexit/publico`. Gravação anônima pode gerar tráfego e custo. Não libere gravações irrestritas nos nós superiores. Eventos de teste não são publicados. Os registros incluem o retrato do pedido para conferência do pagamento. O servidor cifra e autentica os eventos com AES-GCM, vinculando cada registro ao próprio caminho. A chave é derivada no servidor a partir do token da loja. Planeje a migração antes de trocar o token. Um token novo não abre os registros do antigo.
+
+A rota pública `GET /api/vendas` confere os eventos e devolve somente vendas aprovadas com código público VD-, data de aprovação, itens e preços. Não divulga o número do pedido, ID do pagamento, recebedor, códigos Pix, CPF ou e-mail. O painel mostra totais gerais a qualquer pessoa. Não há importação automática de vendas antigas. O checkout verifica o pagamento diretamente no Mercado Pago, sem usar o banco público para liberar a entrega.
+
+Para receber atualizações com a página do comprador fechada, configure `MERCADO_PAGO_WEBHOOK_SECRET` e o evento Pagamentos em `/api/webhooks/mercadopago` no domínio da loja. Sem webhook, a loja atualiza a venda quando o comprador consulta sua página.
+
+Uma indisponibilidade do Firebase durante a emissão e as consultas seguintes pode deixar uma venda fora do painel. Confira os registros de `[Vendas]` no servidor e a conta do Mercado Pago antes de liberar uma licença. O painel não altera nem entrega licenças.
+
+## Configuração do Pix
 
 1. Atualize os arquivos da raiz do projeto existente, incluindo `server-direct.ts`, `preparar.mjs` e `package-lock.json`. Use o projeto completo com Next.js. O HTML isolado é uma prévia.
 2. Mantenha `MERCADO_PAGO_ACCESS_TOKEN` em **Production** na Vercel. Use o Access Token de produção da conta vendedora com Pix habilitado e chave Pix ativa para o Checkout Transparente via API Payments. Guarde o valor no servidor, sem aspas nem o prefixo Bearer.
@@ -31,10 +43,10 @@ A opção **Ver mensagem** mostra uma prévia na loja. Se o aplicativo não abri
 
 ### Cuidados no modo direto
 
-- **Acesso ao pedido.** Use o mesmo navegador e domínio com cookies habilitados. Guarde o número do pedido. Com a página fechada, a loja só consulta o status novamente quando o cliente volta. A referência sozinha não dá acesso. Os cookies de sessão e do pedido têm validade de até 60 dias. Limpar os cookies, trocar o domínio ou trocar o token pode interromper a consulta de pedidos anteriores.
+- **Acesso ao pedido.** Use o mesmo navegador e domínio com cookies habilitados. Guarde o número do pedido. Sem o webhook, a loja volta a consultar o pedido quando o cliente retorna à página. A referência sozinha não dá acesso. Os cookies de sessão e do pedido têm validade de até 60 dias. Limpar os cookies, trocar o domínio ou trocar o token pode interromper a consulta de pedidos anteriores.
 - **Dados.** O servidor usa `GET /users/me` para identificar o recebedor, `POST /v1/payments` para emitir o Pix e `GET /v1/payments/{id}` para conferir a situação. O cookie assinado vincula o navegador à cobrança, aos itens e aos preços originais. Pode incluir o código Pix para recuperá-lo. Não contém o token, o e-mail, o CPF nem a aprovação. O Mercado Pago processa os dados do pagador.
-- **Entrega.** No modo direto não há banco da loja para histórico de pedidos ou controle de entregas. Antes de enviar a key, confira no Mercado Pago a referência, o valor, o pagamento aprovado e os itens. Registre a entrega por número de pedido para evitar duplicidade. Se houver dúvida, suspenda o envio até conferir o pagamento. Uma mensagem ou captura de tela não comprova o crédito.
-- **Operação.** A mesma tentativa de emissão reutiliza a chave de idempotência. O limite local de requisições vale por instância. Para operação com registro persistente e notificações em segundo plano, use o modo com banco descrito a seguir. Novos pedidos feitos com banco usam esse modo. Os antigos do modo direto não são importados automaticamente.
+- **Entrega.** O histórico de vendas do Firebase não controla a entrega das licenças. Antes de enviar a key, confira no Mercado Pago a referência, o valor, o pagamento aprovado e os itens. Registre a entrega por número de pedido para evitar duplicidade. Se houver dúvida, suspenda o envio até conferir o pagamento. Uma mensagem ou captura de tela não comprova o crédito.
+- **Operação.** A mesma tentativa de emissão reutiliza a chave de idempotência. O limite local de requisições vale por instância. Para reservar e confirmar entregas por atendente, use a opção PostgreSQL descrita adiante. Novos pedidos feitos com banco usam esse modo. Os antigos do modo direto não são importados automaticamente.
 
 ### Se o checkout mostrar algum aviso
 
@@ -73,7 +85,7 @@ Antes de vender, confira os dados do fornecedor, os canais de atendimento e canc
 
 ## Abrir o site pelo arquivo index.html
 
-Na raiz do ZIP, abra **index.html** no Chrome, Safari ou outro navegador atualizado. No Android, extraia o ZIP antes e selecione o navegador ao abrir o arquivo. O HTML inclui a logo, as cinco capas, as fontes, os estilos e o código da vitrine. É possível copiar apenas esse arquivo. A busca, os filtros, os 21 planos, os detalhes e o carrinho funcionam sem instalação. O carrinho se mantém entre visitas quando o navegador permite armazenamento local.
+Dentro da pasta da loja, abra **index.html** no Chrome, Safari ou outro navegador atualizado. No Android, extraia o ZIP antes e selecione o navegador ao abrir o arquivo. O HTML inclui a logo, as cinco capas, as fontes, os estilos e o código da vitrine. É possível copiar apenas esse arquivo. A busca, os filtros, os 21 planos, os detalhes e o carrinho funcionam sem instalação. O carrinho se mantém entre visitas quando o navegador permite armazenamento local.
 
 Os links para WhatsApp e Downloads / Status dependem de internet. Abrir o arquivo diretamente não gera cobranças nem confirma pagamentos. Para vender com Pix automático, configure e publique o projeto completo conforme as seções seguintes. Na Vercel, use a pasta do projeto com `package.json` e a opção Next.js. Não defina a raiz do código-fonte como pasta pública de hospedagem estática.
 
@@ -92,7 +104,7 @@ Acesse [localhost na porta 3000](http://localhost:3000). Para simular a execuç�
 
 ## 2. Configurar PostgreSQL e as cinco variáveis (opcional)
 
-Siga as seções 2, 3 e 5 somente se quiser manter os pedidos em banco, receber notificações com a página fechada e registrar as entregas da equipe. A presença de `DATABASE_URL` ativa esse modo para novas compras.
+Siga as seções 2, 3 e 5 somente se quiser também registrar pedidos e controlar a entrega da equipe pelo PostgreSQL. O painel de vendas funciona sem PostgreSQL. A presença de `DATABASE_URL` ativa esse modo para novas compras.
 
 Crie um PostgreSQL persistente em uma região próxima da aplicação. Uma opção inicial é avaliar o [plano gratuito do Neon](https://neon.com/docs/introduction/plans) conforme a cota e os termos atuais. Para a aplicação na Vercel, prefira uma conexão com [pool de conexões](https://neon.com/docs/connect/connection-pooling). Mantenha as opções TLS indicadas pelo provedor.
 
@@ -133,10 +145,10 @@ O prazo exibido vem de `date_of_expiration`. O navegador consulta o pedido autom
 
 ## 4. Testar e publicar na Vercel
 
-1. Envie o conteúdo extraído para um repositório privado, preservando `package-lock.json`, `.env.example` e `.gitignore`. Importe o repositório na Vercel. Selecione Next.js, a raiz que contém `package.json` e Node.js 24. Mantenha o diretório de saída padrão.
+1. Envie os arquivos da loja para um repositório privado, preservando `package-lock.json`, `.env.example` e `.gitignore`. Importe o repositório na Vercel. Selecione Next.js, a raiz que contém `package.json` e Node.js 24. Mantenha o diretório de saída padrão.
 2. Verifique o [plano de hospedagem](https://vercel.com/pricing). A Vercel reserva o Hobby ao uso pessoal não comercial. Para vendas, escolha um plano que permita uso comercial. O funcionamento da loja não inclui o custo da hospedagem nem as tarifas do meio de pagamento.
-3. Nas [variáveis do projeto](https://vercel.com/docs/environment-variables/managing-environment-variables), configure somente o token no modo direto. Para o modo com banco, use as cinco variáveis da seção 2 e execute a migração. Separe as configurações de Preview e Production e faça um novo deploy a cada alteração.
-4. Antes de vender, use um ambiente separado, o [roteiro oficial de testes](https://www.mercadopago.com.br/developers/pt/docs/checkout-api-payments/integration-test/make-test-purchase) e as opções de Pix que estiverem habilitadas para sua conta. Confira o QR, o download, a cópia do código, a expiração e o retorno ao navegador. Se usar o modo com banco, teste os webhooks. Cobranças com `live_mode=false` não liberam licença. O ambiente Production da Vercel rejeita credenciais com prefixo de teste.
+3. Nas [variáveis do projeto](https://vercel.com/docs/environment-variables/managing-environment-variables), configure o token no modo direto e a assinatura do webhook caso seja usado. Para o modo com banco, use as cinco variáveis da seção 2 e execute a migração. Separe as configurações de Preview e Production e faça um novo deploy a cada alteração.
+4. Antes de vender, use um ambiente separado, o [roteiro oficial de testes](https://www.mercadopago.com.br/developers/pt/docs/checkout-api-payments/integration-test/make-test-purchase) e as opções de Pix que estiverem habilitadas para sua conta. Confira o QR, o download, a cópia do código, a expiração e o retorno ao navegador. Se configurar notificações, teste os webhooks. Cobranças com `live_mode=false` não liberam licença. O ambiente Production da Vercel rejeita credenciais com prefixo de teste.
 5. Para validar dinheiro real, faça apenas uma operação autorizada, com a conta e o valor conferidos. Compare o pagamento na conta recebedora com os dados da tela do pedido. Confirme a transição para aprovação e confira a mensagem antes de enviar. Até essa conferência, trate o Pix de produção como pendente de validação.
 
 Documentação oficial usada na integração — [Pix](https://www.mercadopago.com.br/developers/pt/docs/checkout-api-payments/integration-configuration/integrate-pix), [consulta do pagamento](https://www.mercadopago.com.br/developers/pt/reference/online-payments/checkout-api-payments/get-payment/get) e [Webhooks](https://www.mercadopago.com.br/developers/pt/docs/checkout-api-payments/additional-content/your-integrations/notifications/webhooks).
@@ -196,6 +208,7 @@ O primeiro comando verifica TypeScript, lint, testes unitários e compilação d
 | Pix direto com apenas um token fictício e Mercado Pago simulado | Emissão, repetição, sessão privada, QR baixado e lido, cópia, retorno, confirmação automática, bloqueio de divergências, expiração e estorno conferidos |
 | PostgreSQL local temporário | Diagnóstico de tabelas ausentes e migração aplicada duas vezes sem duplicar tabelas |
 | Integração local com respostas simuladas do Mercado Pago | Emissão, tentativa repetida, pedido privado, QR, valor divergente, webhook inválido, três notificações simultâneas, aprovação, cópia, reembolso e controle de entrega conferidos |
+| Painel ADM e Firebase local | Acesso público, filtro de registros, compra com e sem webhook, bloqueio de edição, datas, duplicidade e estorno verificados em emulador |
 | Comunicação externa | Clique de retirada interceptado durante o teste. Nenhuma mensagem foi enviada. A central externa respondeu HTTP 403 no ambiente usado |
 
 As medidas foram simuladas em navegador Chromium. Não houve teste em aparelhos físicos, Safari, conta real do Mercado Pago ou infraestrutura da Vercel. Os testes automatizados incluídos cobrem a lógica e o navegador. A verificação adicional do PostgreSQL com o provedor simulado usou um ambiente isolado de desenvolvimento. O ZIP não contém simulador de cobrança, banco local, senhas ou dados reais de compradores.

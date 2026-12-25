@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url'
 
 const root = dirname(fileURLToPath(import.meta.url))
 const files = {
+  "app-api-vendas-route.ts": "src/app/api/vendas/route.ts",
   "001_store.sql": "migrations/001_store.sql",
   "apk-mod-rage.png": "public/images/products/apk-mod-rage.png",
   "app-api-pedidos-ref-route.ts": "src/app/api/pedidos/[ref]/route.ts",
@@ -50,6 +51,7 @@ const files = {
   "server-mercadopago.ts": "src/server/mercadopago.ts",
   "server-orders.ts": "src/server/orders.ts",
   "server-payment.ts": "src/server/payment.ts",
+  "server-sales.ts": "src/server/sales.ts",
   "server-settings.ts": "src/server/settings.ts",
   "tests-core.test.ts": "tests/core.test.ts",
   "tests-store.spec.ts": "tests/store.spec.ts",

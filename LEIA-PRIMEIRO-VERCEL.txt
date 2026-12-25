@@ -1,24 +1,23 @@
-MESTREXIT STOR  |  PIX COM O TOKEN QUE VOCÊ JÁ CADASTROU
+MESTREXIT STOR  |  LOJA E PAINEL PÚBLICO
 
-1. Extraia o ZIP e atualize o mesmo projeto da Vercel com os 74 arquivos
-   da raiz, incluindo server-direct.ts, preparar.mjs e package-lock.json.
-   Use Next.js, Node.js 24 e o diretório que contém package.json.
-   O projeto cria as pastas internas sozinho durante a instalação.
+Leia primeiro CONFIGURAR-FIREBASE.txt.
 
-2. Em Settings > Environment Variables, confira o nome em Production.
+1. Publique as regras de database.rules.json no Realtime Database.
+   Preserve as demais regras se o banco já for usado por outros sistemas.
+2. Mantenha MERCADO_PAGO_ACCESS_TOKEN em Production somente na loja.
+   Para atualizar vendas com a página do cliente fechada, configure também
+   o webhook do Mercado Pago e MERCADO_PAGO_WEBHOOK_SECRET.
+3. Publique o conteúdo deste ZIP no projeto Next.js atual da Vercel.
+4. Publique o ZIP do painel em outro projeto, sem variáveis. O painel é público.
 
-MERCADO_PAGO_ACCESS_TOKEN
+A URL do Firebase já está configurada. Não preencha DATABASE_URL com ela.
+Nenhuma variável do Firebase é necessária em qualquer dos dois projetos.
+A área pública aceita leitura e inclusão de eventos. As regras protegem
+os eventos existentes contra edição e exclusão anônimas.
 
-   Se o token de produção da conta vendedora já estiver lá, mantenha-o.
-   O valor é o Access Token privado, sem aspas e sem o prefixo Bearer.
-   Nunca cole esse valor no HTML, no repositório ou em mensagens.
-   A conta precisa aceitar Pix pela API Payments e ter chave Pix ativa.
-
-3. Publique a versão atualizada em Production e abra o domínio da loja.
-   O modo direto funciona com o token e sem DATABASE_URL. Não exige banco,
-   migração, webhook, configuração de Gmail ou outra variável obrigatória.
-   Abrir o index.html baixado serve para ver a loja e testar o carrinho.
-   Os pagamentos usam o projeto completo publicado na Vercel.
+O painel já aponta para https://mestre-xit-stor.vercel.app
+Se trocar de domínio, siga o guia do painel. Preserve o token atual para
+a loja continuar conseguindo ler o histórico protegido por ele.
 
 COMO O CLIENTE PAGA
 
@@ -43,7 +42,7 @@ pedido. Limpar os cookies ou trocar o token pode impedir nova consulta.
 Se o pagamento já foi feito e houver dúvida, fale com o suporte antes de
 pagar outra vez.
 
-A loja não mantém um banco próprio de pedidos ou de entregas nesse modo.
+O painel lista vendas aprovadas. Ele não controla o envio das licenças.
 Antes de entregar, confira na conta do Mercado Pago a referência MX-,
 o valor, os itens e a aprovação. Registre as entregas para evitar duplicidade.
 Uma captura de tela ou mensagem de WhatsApp sozinha não comprova o pagamento.

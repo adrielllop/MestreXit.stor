@@ -26,7 +26,7 @@ const text = {
     ],
     [
       'Registro da compra',
-      'O Mercado Pago registra a transação. Na loja, os itens, os valores e a referência do pagamento permitem consultar o pedido e atender solicitações. Quando usamos banco de pedidos, também registramos e-mail, datas, aceite dos termos e situação da entrega.',
+      'O Mercado Pago registra a transação. A loja guarda o registro do pedido cifrado no Firebase. Qualquer pessoa pode consultar no painel os produtos vendidos, a plataforma, o plano, a quantidade, o preço e a data e hora de aprovação. A venda tem um código público diferente do número usado para retirar a key. O painel não informa CPF, e-mail ou identificadores de pagamento. Se a loja usar o sistema opcional de entregas com banco próprio, registramos também o e-mail, o aceite dos termos e a situação da entrega.',
     ],
     [
       'Neste navegador',

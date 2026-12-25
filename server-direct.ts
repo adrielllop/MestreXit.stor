@@ -8,6 +8,7 @@ import { validateCheckout } from './orders'
 import { createPayment, fetchPayment, merchantId } from './mercadopago'
 import { deliveryFor, Mismatch, validatePayment } from './payment'
 import { json } from './http'
+import { mirrorSale } from './sales'
 
 // O cookie guarda o vínculo com a compra e os preços originais. Nunca autoriza a entrega.
 // O status e o valor efetivamente pago sempre vêm de uma consulta ao Mercado Pago.
@@ -92,17 +93,14 @@ export async function createDirect(input: Record<string, unknown>, owner: string
     { id, reference, total_cents: cart.total, buyer_email: email, lines: cart.lines },
     cpf,
   )
-  const checked = validatePayment(
-    result,
-    {
-      reference,
-      total_cents: cart.total,
-      payment_id: null,
-      collector_id: collector,
-    },
-    collector,
-  )
+  const expected = { reference, total_cents: cart.total, payment_id: null, collector_id: collector }
+  let checked = validatePayment(result, expected, collector)
+  if (checked.status === 'approved') {
+    const current = await fetchPayment(checked.id)
+    checked = validatePayment(current, { ...expected, payment_id: checked.id }, collector)
+  }
   if (!checked.test && accessToken().startsWith('TEST-')) throw new Mismatch()
+  await mirrorSale(reference, collector, cart.lines, checked, 'create')
   receipt.id = checked.id
   receipt.test = checked.test
   receipt.expires = checked.expires?.toISOString() ?? null
@@ -147,6 +145,7 @@ export async function getDirect(req: NextRequest, reference: string, owner: stri
     receipt.seller,
   )
   if (receipt.test !== checked.test) throw new Mismatch()
+  await mirrorSale(reference, receipt.seller, lines, checked, 'poll')
   const expiresAt = checked.expires?.toISOString() ?? receipt.expires
   const serverTime = Date.now()
   const status =
