@@ -107,28 +107,40 @@ test('retirada de uma key com a mensagem completa e codificação sem perdas', (
   const message = requestMessage(paid)!
   assert.equal(
     message,
-    'Olá, MestreXit Stor! Meu Pix foi aprovado e gostaria de receber minha key.\n\nPedido #MX-000000000001\n1 × Proxy Remote Android — 1 hora\nTotal pago de R$ 4,99\n\nPode conferir meu pedido e enviar a licença por aqui? Obrigado!',
+    'Olá, MestreXit Stor! Acabei de adquirir o plano de 1 hora do Proxy Remote Android. Meu Pix foi aprovado.\n\nPedido #MX-000000000001\nTotal pago de R$ 4,99\n\nPode conferir meu pedido e me enviar a key por aqui? Obrigado!',
   )
   const url = new URL(requestUrl(message))
   assert.equal(url.origin + url.pathname, 'https://wa.me/5564999160771')
   assert.equal(url.searchParams.get('text'), message)
 })
+test('a mensagem de cada plano usa o nome e a duração da compra', () => {
+  for (const product of products) {
+    for (const plan of product.plans) {
+      const cart = quote([{ productId: product.id, planId: plan.id, quantity: 1 }])
+      const text = requestMessage({ ...paid, ...cart })!
+      assert.ok(text.includes('Acabei de adquirir o plano de ' + plan.duration + ' do ' + product.name))
+      assert.ok(text.includes(paid.reference))
+      assert.equal(new URL(requestUrl(text)).searchParams.get('text'), text)
+    }
+  }
+})
 test('vários planos e keys usam plural sem enviar campos privados', () => {
-  const order = { ...paid, ...multi, email: 'a@example.invalid', token: 'privado' }
+  const order = { ...paid, ...multi, email: 'a@example.invalid', cpf: '00000000000', token: 'privado' }
   const message = requestMessage(order)!
-  assert.ok(message.includes('minhas keys.'))
+  assert.ok(message.includes('Acabei de adquirir 4 licenças'))
   assert.ok(
     message.includes(
       '2 × Proxy Remote Android — 1 hora\n1 × Proxy Remote Android — 1 dia\n1 × Remote iOS — 3 horas\nTotal pago de R$ 27,96',
     ),
   )
-  assert.match(message, /enviar as licenças/)
-  assert.doesNotMatch(message, /privado|@|http/)
+  assert.match(message, /enviar as keys/)
+  assert.doesNotMatch(message, /privado|@|http|00000000000\b/)
 })
 test('retirada bloqueada fora de aprovação real ainda não entregue', () => {
   for (const payment of ['expired', 'pending', 'cancelled', 'rejected', 'refunded', 'review'] as const)
     assert.equal(requestMessage({ ...paid, payment }), null)
   assert.equal(requestMessage({ ...paid, test: true }), null)
+  assert.equal(requestMessage({ ...paid, lines: [] }), null)
   assert.equal(requestMessage({ ...paid, delivery: 'sent' }), null)
   assert.equal(requestMessage({ ...paid, delivery: 'blocked' }), null)
 })

@@ -73,15 +73,24 @@ export function requestMessage(
   order: Pick<OrderView, 'payment' | 'delivery' | 'lines' | 'reference' | 'total' | 'test'>,
 ) {
   if (order.payment !== 'approved' || order.delivery !== 'waiting' || order.test) return null
-  const plural = countOf(order.lines) > 1
+  const first = order.lines[0]
+  if (!first) return null
+  const count = countOf(order.lines)
+  const plural = count > 1
+  const purchase = plural
+    ? count + ' licenças na loja'
+    : 'o plano de ' + first.duration + ' do ' + first.name
+  const items = plural
+    ? order.lines.map((l) => l.quantity + ' × ' + l.name + ' — ' + l.duration)
+    : []
   return [
-    store.greeting + (plural ? 'minhas keys.' : 'minha key.'),
+    store.greeting + purchase + '. Meu Pix foi aprovado.',
     '',
     'Pedido #' + order.reference,
-    ...order.lines.map((l) => l.quantity + ' × ' + l.name + ' — ' + l.duration),
+    ...items,
     'Total pago de ' + money(order.total),
     '',
-    store.closing + (plural ? 'as licenças' : 'a licença') + ' por aqui? Obrigado!',
+    store.closing + (plural ? 'as keys' : 'a key') + ' por aqui? Obrigado!',
   ].join('\n')
 }
 export const requestUrl = (message: string) => store.whatsapp + '?text=' + encodeURIComponent(message)

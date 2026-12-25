@@ -1,11 +1,11 @@
 'use client'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import Image from 'next/image'
-import { BadgeCheck, Clock3, RefreshCw, AlertCircle, Download } from 'lucide-react'
+import { BadgeCheck, ChevronDown, Clock3, RefreshCw, AlertCircle, Download } from 'lucide-react'
 import { OrderSummary, BackToShop, Copy } from './OrderUI'
 import { Pix, Slashes, Support, WhatsApp } from './Elements'
 import { store } from '@/config/store'
-import { money, requestMessage, requestUrl, type OrderView } from '@/lib/shop'
+import { countOf, money, requestMessage, requestUrl, type OrderView } from '@/lib/shop'
 
 const situations = {
   expired: [
@@ -90,9 +90,18 @@ export function Order({ reference }: { reference: string }) {
       window.removeEventListener('focus', resume)
     }
   }, [verify])
+  const claim = useRef<HTMLAnchorElement>(null)
+  const message = order && !issue ? requestMessage(order) : null
+  useEffect(() => {
+    if (!message || !claim.current) return
+    // Ao voltar do banco, o cliente pode estar na parte de baixo do QR Code.
+    const rect = claim.current.getBoundingClientRect()
+    const header = document.querySelector('header')?.getBoundingClientRect().bottom ?? 0
+    if (rect.top < header || rect.bottom > window.innerHeight)
+      claim.current.scrollIntoView({ block: 'center', behavior: 'instant' })
+  }, [message])
   if (!order && !issue)
     return <div className="wrap payment-skeleton" role="status" aria-label="Consultando pedido" />
-  const message = order && !issue ? requestMessage(order) : null
   const paid = order?.payment === 'approved'
   return (
     <div className="wrap page payment-page">
@@ -119,17 +128,23 @@ export function Order({ reference }: { reference: string }) {
               </h1>
               {message ? (
                 <>
-                  <span className="waiting">Aguardando entrega</span>
                   <p>{store.approved}</p>
                   <a
+                    ref={claim}
                     className="btn primary w-full claim"
                     href={requestUrl(message)}
                     target="_blank"
                     rel="noreferrer noopener"
                   >
                     <WhatsApp size={23} />
-                    {store.requestLabel}
+                    {countOf(order.lines) > 1 ? store.requestLabelPlural : store.requestLabel}
                   </a>
+                  <details className="claim-preview">
+                    <summary>
+                      Ver mensagem <ChevronDown size={16} aria-hidden />
+                    </summary>
+                    <p>{message}</p>
+                  </details>
                   <p className="muted">
                     Se o WhatsApp não abrir, copie a mensagem e envie para {store.phoneLabel}.
                   </p>
@@ -165,7 +180,7 @@ export function Order({ reference }: { reference: string }) {
               {note && !issue && <p className="muted">{note}</p>}
             </div>
           )}
-          <Support>Falar com o suporte</Support>
+          {!message && <Support>Falar com o suporte</Support>}
         </section>
         {order && (
           <OrderSummary

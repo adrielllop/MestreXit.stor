@@ -85,6 +85,21 @@
   color: #aaa;
   font-size: 13px;
 }
+.purchase-policy {
+  margin-top: 18px;
+  border-top: 1px solid #303030;
+  padding-top: 15px;
+  color: #c7c7c7;
+  font-size: 13px;
+  line-height: 1.55;
+}
+.purchase-policy h3 {
+  font: 700 18px/1.2 var(--heading);
+  color: #ffad57;
+}
+.purchase-policy p {
+  margin-top: 6px;
+}
 .checkout-grid .summary-box {
   grid-column: 2;
   grid-row: 1;
@@ -342,18 +357,45 @@
 .status-icon {
   margin-top: 5px;
 }
-.waiting {
-  border-radius: 24px;
-  background: #2d1d10;
-  color: #ffaf65;
-  font-weight: 600;
-  font-size: 13px;
-  padding: 5px 15px;
-}
 .payment-status .claim {
   min-height: 55px;
   line-height: 1.15;
   padding-inline: 14px;
+}
+.claim-preview {
+  width: 100%;
+  border-block: 1px solid #303030;
+  color: #dedede;
+  font-size: 13px;
+}
+.claim-preview summary {
+  display: flex;
+  gap: 6px;
+  justify-content: center;
+  align-items: center;
+  min-height: 44px;
+  list-style: none;
+  cursor: pointer;
+  font-weight: 600;
+}
+.claim-preview summary::-webkit-details-marker {
+  display: none;
+}
+.claim-preview svg {
+  color: var(--neon);
+}
+.claim-preview[open] svg {
+  transform: rotate(180deg);
+}
+.claim-preview p {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  text-align: left;
+  padding: 13px 15px;
+  margin-bottom: 13px;
+  border-radius: 10px;
+  background: #090909;
+  line-height: 1.55;
 }
 .payment-skeleton {
   margin-top: 66px;

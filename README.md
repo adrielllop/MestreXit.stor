@@ -23,6 +23,12 @@ O cliente informa e-mail e CPF do pagador, aceita os termos e toca em **Gerar pa
 
 O cliente confirma o pagamento no banco. Enquanto o pedido estiver pendente e visível, a página consulta a situação aproximadamente a cada seis segundos e também ao voltar do aplicativo bancário. **Verificar pagamento** permite adiantar uma consulta. Copiar ou baixar o código não confirma o Pix. O servidor exige aprovação, dados correspondentes ao pedido, valor correto e ausência de estorno para liberar a solicitação da key. A entrega continua manual pelo WhatsApp. O e-mail do pagador faz parte do pagamento. Nenhuma chave ou mensagem é enviada por e-mail.
 
+### Conversa após a aprovação do Pix
+
+Com o Pix aprovado e a entrega pendente, o cliente toca no botão do WhatsApp. O link abre a conversa da loja no número **(64) 99916-0771** com a mensagem preenchida, pronta para o próprio cliente enviar. O texto inclui o produto e a duração adquiridos, o número do pedido e o total. Se houver mais de uma licença, a mensagem detalha cada item e a quantidade. O texto não inclui CPF, e-mail, código Pix ou credenciais.
+
+A opção **Ver mensagem** mostra uma prévia na loja. Se o aplicativo não abrir, a opção **Copiar mensagem** permite colar o mesmo texto na conversa. O cliente pode editar o texto no WhatsApp. Antes de entregar uma key, confira os dados na conta do Mercado Pago.
+
 ### Cuidados no modo direto
 
 - **Acesso ao pedido.** Use o mesmo navegador e domínio com cookies habilitados. Guarde o número do pedido. Com a página fechada, a loja só consulta o status novamente quando o cliente volta. A referência sozinha não dá acesso. Os cookies de sessão e do pedido têm validade de até 60 dias. Limpar os cookies, trocar o domínio ou trocar o token pode interromper a consulta de pedidos anteriores.
@@ -61,9 +67,9 @@ Nas páginas de detalhes, as recomendações e o link de retorno seguem a plataf
 
 ## Termos, privacidade e reembolso
 
-A regra comercial está em `config-store.ts`, no campo `refundRule`. Ela aparece nas perguntas frequentes, nos termos e na política de reembolso. A loja oferece reembolso por falha do site que afete a compra, além das hipóteses legais. O checkout inclui links para os três textos de `ui-PolicyScreen.tsx`. Abrir o atendimento não executa um estorno. A equipe atende os pedidos e a página reflete o status confirmado pelo Mercado Pago.
+As regras ficam em `config-store.ts`, nos campos `warrantyRule` e `refundRule`. Elas aparecem no resumo da compra, nas perguntas frequentes, nos termos e na política de reembolso. A loja não oferece garantia contratual adicional. Além das hipóteses legais, só há reembolso quando uma falha do site afeta a compra e a loja não presta o suporte solicitado. Essas condições comerciais não limitam os direitos legais. A política informa como solicitar o reembolso e os direitos de arrependimento quando aplicáveis. Abrir o atendimento não realiza estorno.
 
-Antes de vender, confira os dados do fornecedor, os canais de atendimento e cancelamento e os prazos de guarda de dados da sua operação. A política comercial deve preservar os direitos legais do consumidor. Consulte o [Código de Defesa do Consumidor, arts. 20, 35, 49 e 51](https://www.planalto.gov.br/ccivil_03/leis/l8078compilado.htm), o [Decreto 7.962/2013, arts. 2º a 5º](https://www.planalto.gov.br/ccivil_03/_ato2011-2014/2013/decreto/d7962.htm) e a [LGPD, arts. 9º e 18](https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm).
+Antes de vender, confira os dados do fornecedor, os canais de atendimento e cancelamento e os prazos de guarda de dados da sua operação. A política comercial deve preservar os direitos legais do consumidor. Consulte o [Código de Defesa do Consumidor, arts. 20, 24, 35, 49, 50 e 51](https://www.planalto.gov.br/ccivil_03/leis/l8078compilado.htm), o [Decreto 7.962/2013, arts. 2º a 5º](https://www.planalto.gov.br/ccivil_03/_ato2011-2014/2013/decreto/d7962.htm) e a [LGPD, arts. 9º e 18](https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm).
 
 ## Abrir o site pelo arquivo index.html
 
@@ -184,8 +190,8 @@ O primeiro comando verifica TypeScript, lint, testes unitários e compilação d
 | Conferência feita na entrega | Resultado |
 | --- | --- |
 | Instalação, TypeScript, lint e build sem credenciais | Concluídos |
-| 10 testes de lógica | Catálogo, preços, quantidades, custo proporcional, mensagens, assinatura e estados de pagamento aprovados |
-| 14 testes no Chromium | Aprovados nas larguras de 360, 390, 412, 768, 1024 e 1440 px, incluindo seções e recomendações por plataforma, filtros, pesquisa, ordenação, carrinho persistente, imagens, rotas, políticas, formulário editável com Pix indisponível e nova verificação sem perda dos dados, download do QR e confirmação automática simulada |
+| 11 testes de lógica | Catálogo, preços, quantidades, custo proporcional, mensagens, assinatura e estados de pagamento aprovados |
+| 15 testes no Chromium | Aprovados nas larguras de 320, 360, 390, 412, 768, 1024 e 1440 px, incluindo seções e recomendações por plataforma, filtros, pesquisa, ordenação, carrinho persistente, imagens, rotas, políticas, formulário editável com Pix indisponível e nova verificação sem perda dos dados, download do QR, confirmação automática simulada, prévia da mensagem e clique no WhatsApp com destino interceptado |
 | HTML local | Formulário, máscara de CPF, políticas e ausência de cobrança conferidos nas larguras de 320, 360, 412 e 1280 px |
 | Pix direto com apenas um token fictício e Mercado Pago simulado | Emissão, repetição, sessão privada, QR baixado e lido, cópia, retorno, confirmação automática, bloqueio de divergências, expiração e estorno conferidos |
 | PostgreSQL local temporário | Diagnóstico de tabelas ausentes e migração aplicada duas vezes sem duplicar tabelas |

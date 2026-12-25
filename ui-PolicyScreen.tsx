@@ -10,8 +10,9 @@ const text = {
     ],
     [
       'Pagamento e entrega da key',
-      'O Mercado Pago processa o Pix. Depois da confirmação, abra a página do pedido e toque em “Solicitar minha key pelo WhatsApp”. A equipe confere o pedido e envia a licença na conversa.',
+      'O Mercado Pago processa o Pix. Quando o pagamento for aprovado, toque no botão do WhatsApp na página do pedido. Confira a mensagem preenchida e envie. A equipe confere o pedido e entrega a licença na conversa.',
     ],
+    ['Garantia', store.warrantyRule],
     ['Reembolso', store.refundRule],
     [
       'Uso dos produtos',
@@ -33,18 +34,19 @@ const text = {
     ],
     [
       'WhatsApp e seus dados',
-      'Você decide se envia a mensagem de retirada pelo WhatsApp. Ela inclui o número do pedido, os itens e o valor pago. Para consultar ou corrigir seus dados ou solicitar a exclusão quando aplicável, use o atendimento abaixo. Não envie seu CPF, senhas ou dados bancários na conversa.',
+      'Ao tocar no botão de retirada, você abre o WhatsApp com o número do pedido, os produtos, os planos e o valor pago. A mensagem não inclui CPF nem e-mail. Você pode revisá-la antes de enviar. Para consultar, corrigir ou pedir a exclusão de dados quando aplicável, use o atendimento abaixo. Não envie CPF, senhas ou dados bancários na conversa.',
     ],
   ],
   reembolso: [
-    ['Falha no site', store.refundRule],
+    ['Falha no site e falta de atendimento', store.refundRule],
+    ['Garantia', store.warrantyRule],
     [
       'Direitos do consumidor',
       'Se a compra estiver sujeita ao direito de arrependimento do art. 49 do Código de Defesa do Consumidor, você pode desistir em até 7 dias, sem justificar o motivo, com devolução integral dos valores pagos. O prazo conta da contratação ou do recebimento do produto ou serviço, conforme o caso. Também permanecem os direitos previstos em lei em caso de defeito ou descumprimento da oferta, inclusive falta de entrega.',
     ],
     [
       'Como solicitar',
-      'Fale com a equipe pelo WhatsApp abaixo e informe o número do pedido, se disponível. Se houve uma falha no site, conte o que aconteceu. Caso o valor já tenha saído da conta, evite pagar novamente. Não envie CPF, senhas ou dados bancários.',
+      'Use o botão do WhatsApp abaixo e informe o número do pedido, se disponível. Se houve uma falha no site, conte o que aconteceu e quando você pediu suporte. Se o valor já saiu da conta, evite pagar novamente. Não envie CPF, senhas ou dados bancários.',
     ],
     [
       'Acompanhamento',

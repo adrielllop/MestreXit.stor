@@ -108,13 +108,22 @@ test('o pagador pode digitar durante a verificação e tentar novamente sem perd
 })
 test('checkout, termos, privacidade e reembolso mostram a política da loja', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 800 })
+  await page.goto('/')
+  await page.getByText('A loja oferece garantia adicional?').click()
+  await expect(page.getByText(store.warrantyRule)).toBeVisible()
+  await page.getByText('Quando posso pedir reembolso?').click()
+  await expect(page.getByText(store.refundRule, { exact: false })).toBeVisible()
   await page.goto('/checkout?produto=proxy-remote-android&plano=1h')
+  await expect(page.locator('.purchase-policy')).toContainText(store.warrantyRule)
+  await expect(page.locator('.purchase-policy')).toContainText(store.refundRule)
   for (const name of ['termos', 'privacidade', 'reembolso']) {
     await expect(page.locator('.consent a[href="/' + name + '"]')).toHaveAttribute('target', '_blank')
   }
   await page.goto('/termos')
+  await expect(page.locator('.policy')).toContainText(store.warrantyRule)
   await expect(page.locator('.policy')).toContainText(store.refundRule)
   await page.getByRole('link', { name: 'Ver política de reembolso' }).click()
+  await expect(page.locator('.policy')).toContainText(store.warrantyRule)
   await expect(page.locator('.policy')).toContainText(store.refundRule)
   await expect(page.locator('.policy')).toContainText('7 dias')
   await expect(page.getByRole('link', { name: 'Solicitar reembolso pelo WhatsApp' })).toHaveAttribute(
@@ -262,8 +271,49 @@ test('download do QR e confirmação automática sem atualizar a página', async
   order.pix = null
   order.qrImage = null
   await expect(page.locator('.claim')).toBeVisible({ timeout: 10000 })
+  await expect(page.getByRole('link', { name: store.requestLabel })).toBeInViewport()
   await expect(page.locator('.qr')).toHaveCount(0)
   await expect(page.locator('.pix-download')).toHaveCount(0)
+})
+test('WhatsApp abre com o texto da compra de iOS quando o cliente clica', async ({ page, context }) => {
+  await page.setViewportSize({ width: 320, height: 740 })
+  const ref = 'MX-000000000003'
+  const order: OrderView = {
+    reference: ref,
+    payment: 'approved',
+    delivery: 'waiting',
+    test: false,
+    pix: null,
+    qrImage: null,
+    expiresAt: null,
+    serverTime: Date.now(),
+    ...quote([{ productId: 'remote-ios', planId: '3h', quantity: 1 }]),
+  }
+  await page.route('**/api/pedidos/' + ref, (route) => route.fulfill({ json: order }))
+  // Intercepta o clique localmente. Nenhum pedido é enviado ao WhatsApp.
+  const urls: string[] = []
+  await context.route('https://wa.me/**', (route) => {
+    urls.push(route.request().url())
+    return route.fulfill({ status: 200, body: 'Teste local' })
+  })
+  await page.goto('/pedido/' + ref)
+  const claim = page.getByRole('link', { name: store.requestLabel })
+  await expect(claim).toBeVisible()
+  await page.getByText('Ver mensagem', { exact: true }).click()
+  const preview = await page.locator('.claim-preview p').innerText()
+  expect(preview).toContain('Acabei de adquirir o plano de 3 horas do Remote iOS')
+  expect(preview).toContain('Pedido #' + ref)
+  expect(preview).toContain('R$ 8,99')
+  expect(preview).toBe(requestMessage(order))
+  expect(urls).toHaveLength(0)
+  await noOverflow(page)
+  const [chat] = await Promise.all([context.waitForEvent('page'), claim.click()])
+  await chat.waitForLoadState()
+  expect(urls).toHaveLength(1)
+  const url = new URL(urls[0])
+  expect(url.origin + url.pathname).toBe('https://wa.me/5564999160771')
+  expect(url.searchParams.get('text')).toBe(preview)
+  await chat.close()
 })
 test('estados de retirada e retorno do banco, sem abrir conversa', async ({ page, context }) => {
   await page.setViewportSize({ width: 360, height: 840 })
@@ -296,6 +346,7 @@ test('estados de retirada e retorno do banco, sem abrir conversa', async ({ page
   order.pix = null
   await page.reload()
   await expect(claim).toBeVisible()
+  await expect(claim).toHaveText(store.requestLabelPlural)
   const encoded = await claim.getAttribute('href')
   expect(new URL(encoded!).searchParams.get('text')).toBe(requestMessage(order))
   await page.getByText('Copiar mensagem').click()

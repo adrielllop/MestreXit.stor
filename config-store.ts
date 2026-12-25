@@ -25,15 +25,18 @@ export const store = {
   whatsapp: 'https://wa.me/' + phone,
   notice: 'Pix com confirmação automática. Solicite sua key pelo WhatsApp após o pagamento.',
   delivery: 'Entrega manual pelo WhatsApp após a confirmação do Pix',
+  warrantyRule:
+    'Não oferecemos garantia contratual adicional. A garantia legal continua válida.',
   refundRule:
-    'Além dos casos garantidos por lei, só fazemos reembolso quando o site da MestreXit Stor não funciona e a falha afeta sua compra.',
+    'Além dos casos previstos em lei, só reembolsamos se uma falha no site afetar sua compra e a loja não prestar o suporte solicitado.',
   checkoutNotice:
-    'Gere o Pix, pague pelo QR Code ou pelo código Copia e Cola e volte à loja. Após a confirmação automática, solicite sua key pelo WhatsApp. A entrega é manual.',
+    'Pague o Pix e volte a esta tela. Após a confirmação automática, toque no botão do WhatsApp e envie a mensagem pronta. A equipe entrega a key na conversa.',
   approved:
-    'Seu pagamento foi confirmado. Agora toque no botão abaixo e envie a mensagem pronta para a MestreXit Stor. Nossa equipe vai conferir o pedido e enviar sua key pelo WhatsApp.',
+    'O WhatsApp vai abrir com os dados do pedido. Toque em enviar para solicitar a entrega.',
   requestLabel: 'Solicitar minha key pelo WhatsApp',
-  greeting: 'Olá, MestreXit Stor! Meu Pix foi aprovado e gostaria de receber ',
-  closing: 'Pode conferir meu pedido e enviar ',
+  requestLabelPlural: 'Solicitar minhas keys pelo WhatsApp',
+  greeting: 'Olá, MestreXit Stor! Acabei de adquirir ',
+  closing: 'Pode conferir meu pedido e me enviar ',
   socials: { Instagram: '', YouTube: '', Discord: '' },
   footer: 'Todos os direitos reservados.',
   disclaimer:

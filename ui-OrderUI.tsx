@@ -4,6 +4,7 @@ import Image from 'next/image'
 import { Check, Copy as CopyGlyph, ShoppingBag } from 'lucide-react'
 import { useState } from 'react'
 import { productById } from '@/config/products'
+import { store } from '@/config/store'
 import { countOf, keyOf, money, type OrderLine } from '@/lib/shop'
 
 export function OrderSummary({
@@ -55,6 +56,13 @@ export function OrderSummary({
       <p>
         {count} {count === 1 ? 'key' : 'keys'} • 1 dispositivo por key
       </p>
+      {!reference && (
+        <section className="purchase-policy">
+          <h3>Garantia e reembolso</h3>
+          <p>{store.warrantyRule}</p>
+          <p>{store.refundRule}</p>
+        </section>
+      )}
       {reference && <Copy text={reference} label="Copiar número do pedido" />}
     </section>
   )

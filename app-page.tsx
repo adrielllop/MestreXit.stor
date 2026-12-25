@@ -14,7 +14,7 @@ const benefits = [
   [
     <WhatsApp key="wa" size={31} />,
     'Entrega pelo WhatsApp',
-    'Após a aprovação, envie o número do pedido para receber sua key.',
+    'Envie a mensagem pronta com os dados do pedido para receber sua key.',
   ],
   [
     <CloudDownload key="cloud" size={32} />,
@@ -29,11 +29,11 @@ const faq = [
   ],
   [
     'Como recebo minha key?',
-    'Após a aprovação, toque em ‘Solicitar minha key pelo WhatsApp’ e envie a mensagem pronta. A equipe confere o pedido e entrega a key na conversa.',
+    'Após a aprovação do Pix, toque no botão do WhatsApp na tela do pedido. A conversa já abre com o produto, o plano, o número do pedido e o valor pago. Envie a mensagem e a equipe entregará a key na conversa.',
   ],
   [
     'O pagamento foi aprovado, mas fechei a página. O que faço?',
-    'Entre em contato pelo WhatsApp ' + store.phoneLabel + ' e informe o número do pedido.',
+    'Volte a “Meu pedido” no mesmo navegador da compra. Se não conseguir abrir a página, informe o número do pedido pelo WhatsApp ' + store.phoneLabel + '.',
   ],
   ['Em quantos dispositivos posso usar a key?', 'Cada licença vale para um dispositivo.'],
   ['Onde encontro os arquivos e o status dos produtos?', 'Abra Downloads / Status no menu da loja.'],
@@ -41,6 +41,7 @@ const faq = [
     'Como escolho a duração?',
     'Abra o produto e selecione um dos períodos disponíveis. O preço será atualizado antes da compra.',
   ],
+  ['A loja oferece garantia adicional?', store.warrantyRule],
   [
     'Quando posso pedir reembolso?',
     store.refundRule + ' Veja a política de reembolso no rodapé ou fale com a equipe pelo WhatsApp.',

@@ -28,8 +28,12 @@ COMO O CLIENTE PAGA
   para colar o código no app do banco. Confira o valor e o recebedor.
 • Autorize o pagamento no banco e volte à tela do pedido. A loja consulta
   o Mercado Pago automaticamente. Copiar o código ou baixar o QR não paga.
-• Após a aprovação, toque em “Solicitar minha key pelo WhatsApp” e envie
-  o número do pedido. A entrega é manual. A loja ainda não envia e-mails.
+• Após a aprovação, toque em “Solicitar minha key pelo WhatsApp”.
+  A conversa abre com o produto, o plano, o número do pedido e o valor.
+  Envie a mensagem para receber sua licença. A entrega é manual.
+• “Ver mensagem” mostra o texto na loja. Se o WhatsApp não abrir, use
+  “Copiar mensagem” e envie para (64) 99916-0771. O CPF e o e-mail ficam
+  fora da mensagem. A loja ainda não envia licenças por e-mail.
 
 ATENDIMENTO E CONFERÊNCIA
 
