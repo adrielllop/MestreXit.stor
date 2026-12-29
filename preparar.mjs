@@ -29,6 +29,7 @@ const files = {
   "app-sitemap.ts": "src/app/sitemap.ts",
   "config-products.ts": "src/config/products.ts",
   "config-store.ts": "src/config/store.ts",
+  "banner.png": "public/images/banner.png",
   "ios-externo.png": "public/images/products/ios-externo.png",
   "lib-checkout.ts": "src/lib/checkout.ts",
   "lib-shop.ts": "src/lib/shop.ts",

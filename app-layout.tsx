@@ -24,13 +24,15 @@ export const metadata: Metadata = {
     title: store.name + ' • ' + store.slogan,
     description: store.description,
     siteName: store.name,
-    images: base ? [{ url: base + store.logo, width: 1536, height: 1536, alt: store.name }] : [],
+    images: base
+      ? [{ url: base + store.shareImage, width: 2172, height: 724, alt: store.name + ' • Xitar é arte' }]
+      : [],
   },
   twitter: {
     card: 'summary_large_image',
     title: store.name,
     description: store.description,
-    images: base ? [base + store.logo] : [],
+    images: base ? [base + store.shareImage] : [],
   },
 }
 export const viewport: Viewport = { themeColor: store.colors.base }

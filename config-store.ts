@@ -3,7 +3,8 @@ const phone = '5564999160771'
 export const store = {
   name: 'MestreXit Stor',
   logo: '/images/logo.png',
-  slogan: 'SEU XIT, SUA VANTAGEM.',
+  shareImage: '/images/banner.png',
+  slogan: 'xitar é arte, tomar ban faz parte',
   description:
     'Conheça os produtos digitais para Android e iOS. Escolha sua plataforma e a duração da sua licença.',
   colors: {
