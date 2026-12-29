@@ -919,6 +919,7 @@ footer {
   }
   .hero-title {
     order: 2;
+    width: 100%;
   }
   .hero-copy {
     order: 3;
@@ -943,10 +944,14 @@ footer {
     font-size: 16px;
   }
   .hero h1 {
-    font-size: min(11.9vw, 68px);
+    width: 100%;
+    max-width: 100%;
+    font-size: clamp(31px, 10.8vw, 68px);
     margin: 12px auto 14px;
     line-height: 0.92;
     letter-spacing: -0.033em;
+    white-space: normal;
+    overflow-wrap: anywhere;
   }
   .hero-copy > p {
     max-width: 380px;
