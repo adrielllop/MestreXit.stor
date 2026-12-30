@@ -183,7 +183,7 @@ O comando exige o mesmo responsável e outra consulta ao pagamento. Registra `se
 
 ## 6. Editar a loja
 
-- **Preços e disponibilidade** ficam em `config-products.ts`. A função `plan(24, 899)` representa 24 horas por R$ 8,99. A função `fullPlans()` é compartilhada por Proxy Remote Android e APK MOD RAGE. Para mudar só um, dê a ele uma lista própria. O cálculo do melhor custo considera o preço por hora. Use `available: false` para suspender a venda.
+- **Preços e disponibilidade** ficam em `config-products.ts`. A função `plan(24, 899)` representa 24 horas por R$ 8,99. A função `fullPlans()` é compartilhada pelo Proxy Remote Android; o APK MOD RAGE tem sua própria lista de períodos e preços. O cálculo do melhor custo considera o preço por hora. Use `available: false` para suspender a venda.
 - **Produtos** seguem o mesmo formato do catálogo. Preserve identificadores únicos. Ao alterar o catálogo, atualize também os testes de conferência. Pedidos gravados conservam os preços e as durações originais.
 - **Marca, cores, WhatsApp, downloads e rodapé** ficam em `config-store.ts`. Altere `phone` com país, DDD e telefone, somente dígitos. Redes sociais vazias permanecem ocultas. Os textos da mensagem são montados em `lib-shop.ts`. A conversa só abre por iniciativa do cliente.
 - **Imagens** ficam na raiz do projeto. A marca usa `logo.png` e cada capa usa o ID do produto seguido de `.png`. A logo recebida continha dados WebP e foi convertida para PNG sem recorte. As cinco capas foram baixadas nos arquivos originais de 800 × 800. Para trocar uma arte, substitua o arquivo ou atualize o caminho correspondente. O favicon fica em `app-icon.svg`.

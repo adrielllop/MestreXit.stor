@@ -14,7 +14,7 @@ import {
   type MPResponse,
 } from '../src/server/payment'
 
-test('5 produtos, 2 plataformas, 21 durações e preços exatos', () => {
+test('5 produtos, 2 plataformas, 19 durações e preços exatos', () => {
   assert.equal(products.length, 5)
   assert.deepEqual(
     products.map((p) => p.category),
@@ -24,7 +24,7 @@ test('5 produtos, 2 plataformas, 21 durações e preços exatos', () => {
     products.map((p) => p.id),
     ['proxy-remote-android', 'proxy-menu-android', 'ios-externo', 'remote-ios', 'apk-mod-rage'],
   )
-  assert.equal(products.flatMap((p) => p.plans).length, 21)
+  assert.equal(products.flatMap((p) => p.plans).length, 19)
   const extended = [
     [1, 499],
     [24, 899],
@@ -52,10 +52,15 @@ test('5 produtos, 2 plataformas, 21 durações e preços exatos', () => {
         [24, 1799],
         [168, 4999],
       ],
-      extended,
+      [
+        [24, 1000],
+        [168, 2500],
+        [360, 3000],
+        [720, 5000],
+      ],
     ],
   )
-  assert.deepEqual(products.map(minimum), [499, 1399, 899, 899, 499])
+  assert.deepEqual(products.map(minimum), [499, 1399, 899, 899, 1000])
   assert.deepEqual(
     products.map((p) => bestValue(p).hours),
     [720, 720, 720, 168, 720],

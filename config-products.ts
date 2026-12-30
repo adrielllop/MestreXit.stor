@@ -96,7 +96,7 @@ export const products: Product[] = [
     description:
       'Versão modificada do aplicativo para Android, identificada como edição FFH4X. Os recursos estão integrados ao próprio APK.',
     features: ['Aplicativo Android', 'Edição FFH4X', 'Recursos integrados'],
-    plans: fullPlans(),
+    plans: [plan(24, 1000), plan(168, 2500), plan(360, 3000), plan(720, 5000)],
     available: true,
     featured: false,
   },
